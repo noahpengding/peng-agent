@@ -38,7 +38,7 @@ class PengAgent:
         self._tools_ready = False
         self.graph = self.init_agent_graph()
         self.tool_call_history: list[ToolCall] = []
-        self.total_tool_calls = 25 if operater in ("anthropic", "openai") else 10
+        self.total_tool_calls = 35 if operater in ("anthropic", "openai") else 20
         self._tool_return_direct = False
 
     def init_agent_graph(self) -> Any:
@@ -162,6 +162,7 @@ class PengAgent:
 
     async def call_tools(self, state: AgentState):
         output_log(f"Node: Call Tools. Current state {state}", "DEBUG")
+        self.total_tool_calls -= 1
         writer = get_stream_writer()
         last_message = list(state["messages"])[-1]
         # Not an AI message
@@ -219,7 +220,6 @@ class PengAgent:
                 )
             }
         tool = self.tools[name]
-        self.total_tool_calls -= 1
         try:
             observation = await tool.ainvoke(args)
         except Exception as e:

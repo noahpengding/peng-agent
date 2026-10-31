@@ -251,8 +251,6 @@ class CustomOpenAICompletion(BaseChatModel):
                 tool_names.append(tool["function"]["name"])
             elif "name" in tool:
                 tool_names.append(tool["name"])
-            else:
-                pass
         kwargs["tools"] = formatted_tools
         return super().bind(**kwargs)
 
