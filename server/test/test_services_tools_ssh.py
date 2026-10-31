@@ -14,7 +14,7 @@ class TestSshTools(unittest.TestCase):
         mock_minio = mock_minio_cls.return_value
         mock_minio.file_download_to_memory.return_value = None
 
-        result = _establish_ssh_connection("homelab")
+        result = _establish_ssh_connection("Toronto")
 
         self.assertIsNone(result)
 
@@ -36,10 +36,10 @@ class TestSshTools(unittest.TestCase):
         config_bytes = json.dumps(
             [
                 {
-                    "hostname": "homelab",
+                    "hostname": "Toronto",
                     "IP": "10.0.0.2",
                     "user": "ubuntu",
-                    "private_key_path": "keys/homelab",
+                    "private_key_path": "keys/Toronto",
                     "port": 2222,
                 }
             ]
@@ -54,11 +54,11 @@ class TestSshTools(unittest.TestCase):
         policy = object()
         mock_auto_add_policy.return_value = policy
 
-        result = _establish_ssh_connection("homelab")
+        result = _establish_ssh_connection("Toronto")
 
         self.assertIs(result, fake_ssh)
         mock_minio.file_download.assert_called_once_with(
-            "keys/homelab",
+            "keys/Toronto",
             "temp_private_key",
             bucket_name="test",
         )
@@ -75,7 +75,7 @@ class TestSshTools(unittest.TestCase):
     def test_execute_ssh_command_returns_error_when_connection_not_established(self, mock_connect):
         mock_connect.return_value = None
 
-        result = execute_ssh_command("homelab", "echo hello")
+        result = execute_ssh_command("Toronto", "echo hello")
 
         self.assertEqual(result, {"error": "SSH connection could not be established."})
 
@@ -91,7 +91,7 @@ class TestSshTools(unittest.TestCase):
         fake_ssh.exec_command.return_value = (stdin, stdout, stderr)
         mock_connect.return_value = fake_ssh
 
-        result = execute_ssh_command("homelab", "echo hello")
+        result = execute_ssh_command("Toronto", "echo hello")
 
         self.assertEqual(result, {"output": "hello"})
         fake_ssh.exec_command.assert_called_once_with("source ~/.zshrc\necho hello")
@@ -110,7 +110,7 @@ class TestSshTools(unittest.TestCase):
         fake_ssh.exec_command.return_value = (stdin, stdout, stderr)
         mock_connect.return_value = fake_ssh
 
-        result = execute_ssh_command("homelab", "python -", stdin_data="print(1)")
+        result = execute_ssh_command("Toronto", "python -", stdin_data="print(1)")
 
         self.assertEqual(result, {"output": "done"})
         stdin.write.assert_called_once_with("print(1)")
@@ -128,7 +128,7 @@ class TestSshTools(unittest.TestCase):
         fake_ssh.exec_command.return_value = (MagicMock(), stdout, stderr)
         mock_connect.return_value = fake_ssh
 
-        result = execute_ssh_command("homelab", "cat /root/secret")
+        result = execute_ssh_command("Toronto", "cat /root/secret")
 
         self.assertEqual(result, {"error": "permission denied"})
         fake_ssh.exec_command.assert_called_once_with("source ~/.zshrc\ncat /root/secret")
@@ -140,7 +140,7 @@ class TestSshTools(unittest.TestCase):
         fake_ssh.exec_command.side_effect = RuntimeError("boom")
         mock_connect.return_value = fake_ssh
 
-        result = execute_ssh_command("homelab", "bad")
+        result = execute_ssh_command("Toronto", "bad")
 
         self.assertEqual(result, {"error": "boom"})
         fake_ssh.exec_command.assert_called_once_with("source ~/.zshrc\nbad")
@@ -153,7 +153,7 @@ class TestSshTools(unittest.TestCase):
 
         self.assertEqual(result, "1")
         mock_execute.assert_called_once_with(
-            "homelab", "uv run python -", stdin_data="print(1)"
+            "Toronto", "uv run python -", stdin_data="print(1)"
         )
 
     @patch("services.tools.ssh_tools.execute_ssh_command")
@@ -163,7 +163,7 @@ class TestSshTools(unittest.TestCase):
         result = code_execution_tool("r", "print(2)")
 
         self.assertEqual(result, "2")
-        mock_execute.assert_called_once_with("homelab", "Rscript -", stdin_data="print(2)")
+        mock_execute.assert_called_once_with("Toronto", "Rscript -", stdin_data="print(2)")
 
     @patch("services.tools.ssh_tools.execute_ssh_command")
     def test_code_execution_tool_bash_command(self, mock_execute):
@@ -172,7 +172,7 @@ class TestSshTools(unittest.TestCase):
         result = code_execution_tool("bash", "echo ok")
 
         self.assertEqual(result, "ok")
-        mock_execute.assert_called_once_with("homelab", "bash -s", stdin_data="echo ok")
+        mock_execute.assert_called_once_with("Toronto", "bash -s", stdin_data="echo ok")
 
     @patch("services.tools.ssh_tools.execute_ssh_command")
     def test_code_execution_tool_javascript_command(self, mock_execute):
@@ -181,7 +181,7 @@ class TestSshTools(unittest.TestCase):
         result = code_execution_tool("javascript", "console.log(3)")
 
         self.assertEqual(result, "3")
-        mock_execute.assert_called_once_with("homelab", "node -", stdin_data="console.log(3)")
+        mock_execute.assert_called_once_with("Toronto", "node -", stdin_data="console.log(3)")
 
     @patch("services.tools.ssh_tools.execute_ssh_command")
     def test_code_execution_tool_returns_error_payload(self, mock_execute):
