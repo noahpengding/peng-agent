@@ -65,11 +65,9 @@ async def chat_feedback(
     if auth_username and request_username != auth_username:
         raise HTTPException(status_code=403, detail="Unauthorized user for feedback update")
 
-    from handlers.chat_handlers import update_chat_feedback
+    from handlers.chat_handlers import submit_chat_feedback
 
-    updated = update_chat_feedback(request.chat_id, request_username, request.feedback)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Chat not found")
+    submit_chat_feedback(request.chat_id, request_username, request.feedback)
 
     return {
         "message": "Feedback updated successfully",

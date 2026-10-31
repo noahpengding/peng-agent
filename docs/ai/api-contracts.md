@@ -92,3 +92,11 @@ Because types are handwritten and duplicated across three completely separate di
 - Temporary turns are tagged and removed by the Datadog LLM Observability span processor. Model providers and enabled external tools still receive the data required to answer the request.
 - The final streaming event has an empty `chunk` for a temporary turn instead of a persisted numeric chat ID. Web and mobile must not attach feedback metadata or add that turn to `short_term_memory`.
 - Uploaded files are handled before the chat request and are not deleted by temporary-chat mode.
+
+### End-User Feedback Notes
+- `POST /chat_feedback` keeps its existing request fields and success response. `feedback` is required and accepts only `upvote` or `downvote`.
+- Feedback is submitted using Datadog `LLMObs.submit_feedback`, with categorical metric `thumbs`, values `up`/`down`, assessments `pass`/`fail`, and the authenticated user as submitter.
+- Streaming and completion spans carry `feedback_join_key=chat:{user_name}:{chat_id}`; feedback uses the same key to associate the vote with the chat spans without storing span IDs.
+- Feedback no longer reads or writes MySQL. The existing database feedback column is unchanged; historical feedback remains local and new votes are recorded in Datadog.
+- Frontend thumbs controls and API calls are unchanged. `no_response` remains a frontend display state and is not a valid feedback submission.
+- Requires Datadog LLM Observability to be enabled. Temporary-chat spans remain excluded by the existing span processor.

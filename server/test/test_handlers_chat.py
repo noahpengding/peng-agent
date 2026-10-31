@@ -1,6 +1,6 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.chat_handlers import _generate_prompt_params, chat_handler
+from unittest.mock import patch, MagicMock, AsyncMock
+from handlers.chat_handlers import _generate_prompt_params, chat_handler, chat_completions_handler
 from models.chat_config import ChatConfig
 import json
 
@@ -30,10 +30,11 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         )
         mock_mysql.create_record.assert_called()
 
+    @patch('handlers.chat_handlers.LLMObs.annotation_context')
     @patch('handlers.chat_handlers.MysqlConnect')
     @patch('handlers.chat_handlers.PengAgent')
     @patch('handlers.chat_handlers._generate_prompt_params')
-    async def test_chat_handler(self, mock_gen_params, mock_agent_class, mock_mysql_class):
+    async def test_chat_handler(self, mock_gen_params, mock_agent_class, mock_mysql_class, mock_annotation):
         _ = mock_mysql_class.return_value
         mock_gen_params.return_value = ([{"role": "user", "content": "hi"}], 123)
         
@@ -54,6 +55,27 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("Agent Created" in str(r.get("chunk")) for r in results))
         self.assertTrue(any("hello" in str(r.get("chunk")) for r in results))
         self.assertTrue(any(r.get("done") is True for r in results))
+        self.assertEqual(
+            mock_annotation.call_args.kwargs["tags"]["feedback_join_key"], "chat:user:123"
+        )
+
+    @patch('handlers.chat_handlers.LLMObs.annotation_context')
+    @patch('handlers.chat_handlers.MysqlConnect')
+    @patch('handlers.chat_handlers.PengAgent')
+    @patch('handlers.chat_handlers._generate_prompt_params')
+    async def test_completion_feedback_join_key(
+        self, mock_gen_params, mock_agent_class, mock_mysql_class, mock_annotation
+    ):
+        mock_gen_params.return_value = ([], 123)
+        mock_agent_class.return_value.ainvoke = AsyncMock(return_value={"messages": []})
+
+        await chat_completions_handler(
+            "user", "hi", "", [], ChatConfig(operator="op", base_model="model", tools_name=[])
+        )
+
+        self.assertEqual(
+            mock_annotation.call_args.kwargs["tags"]["feedback_join_key"], "chat:user:123"
+        )
 
 if __name__ == '__main__':
     unittest.main()

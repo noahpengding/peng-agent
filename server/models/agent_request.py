@@ -16,4 +16,4 @@ class ChatRequest(BaseModel):
 class ChatFeedbackRequest(BaseModel):
     chat_id: int = Field(default=0)
     user_name: str = Field(default="")
-    feedback: Literal["upvote", "downvote", "no_response"] = Field(default="no_response")
+    feedback: Literal["upvote", "downvote"]

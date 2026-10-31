@@ -82,7 +82,8 @@ async def chat_handler(
     try:
         with LLMObs.annotation_context(tags={
             "feature": "chat_streaming",
-            "temp_chat": chat_config.temp_chat
+            "temp_chat": chat_config.temp_chat,
+            "feedback_join_key": f"chat:{user_name}:{chat_id}",
         }):
             async for chunk in agent.astream(AgentState(messages=prompt)):
                 output_log(f"Received chunk: {chunk}", "DEBUG")
@@ -296,7 +297,8 @@ async def chat_completions_handler(
     try:
         with LLMObs.annotation_context(tags={
             "feature": "chat_completions",
-            "temp_chat": chat_config.temp_chat
+            "temp_chat": chat_config.temp_chat,
+            "feedback_join_key": f"chat:{user_name}:{chat_id}",
         }):
             responses = await agent.ainvoke(AgentState(messages=prompt))
     except Exception as e:
@@ -325,20 +327,13 @@ async def create_completion_response(
     )
 
 
-def update_chat_feedback(chat_id: int, user_name: str, feedback: str) -> bool:
-    output_log(
-        f"Updating chat feedback for chat_id: {chat_id}, user: {user_name}, feedback: {feedback}",
-        "debug",
+def submit_chat_feedback(chat_id: int, user_name: str, feedback: str) -> None:
+    LLMObs.submit_feedback(
+        label="thumbs",
+        metric_type="categorical",
+        value="up" if feedback == "upvote" else "down",
+        submitter={"id": user_name, "type": "user"},
+        feedback_join_key=f"chat:{user_name}:{chat_id}",
+        assessment="pass" if feedback == "upvote" else "fail",
     )
-
-    mysql = MysqlConnect()
-    try:
-        updated_count = mysql.update_record(
-            "chat",
-            {"feedback": feedback},
-            {"id": chat_id, "user_name": user_name},
-        )
-        return updated_count > 0
-    finally:
-        mysql.close()
 
