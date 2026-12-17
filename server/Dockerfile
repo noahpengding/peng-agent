@@ -1,4 +1,4 @@
-FROM dhi.io/python:3.12-debian13-sfw-dev AS builder
+FROM dhi.io/python:3.15-debian13-sfw-dev AS builder
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -10,10 +10,10 @@ WORKDIR /app
 COPY . .
 
 RUN pip install --no-cache-dir uv
-RUN uv venv --python python3.12 --no-cache /app/.venv
+RUN uv venv --python python3.15 --no-cache /app/.venv
 RUN uv sync --locked --no-cache --no-dev
 
-FROM dhi.io/python:3.12
+FROM dhi.io/python:3.15
 
 ARG DD_GIT_REPOSITORY_URL
 ARG DD_GIT_COMMIT_SHA

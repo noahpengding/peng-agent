@@ -13,7 +13,7 @@
 Peng Agent is a monolithic AI conversation platform for interacting with LLM providers through distinct Operators and Models. It supports chat streaming, reasoning traces, tool calls and outputs, memory, RAG knowledge bases, uploads, and user preferences. See `docs/ai/README.md` and `docs/ai/documentation-and-history.md`.
 
 ## Architecture Overview
-- Backend: `server/` is a FastAPI application on Python 3.12. `server/main.py` calls `api.setup.set_up()` and then starts Uvicorn on port `8000`.
+- Backend: `server/` is a FastAPI application on Python 3.15. `server/main.py` calls `api.setup.set_up()` and then starts Uvicorn on port `8000`.
 - Backend layering: routers in `server/api/routers/` delegate to handlers, then services, then utils and models. Main data stores are MySQL via synchronous SQLAlchemy, Redis cache, Qdrant for vectors, MinIO/S3 for files, and Datadog for tracing.
 - Web: `app/web/` is a React 19 + Vite + TypeScript + Bun SPA with Redux Toolkit. `src/index.tsx` mounts the app and `src/App.tsx` wraps the router with Redux.
 - Mobile: `app/mobile/` is an Expo 55 + React Native + TypeScript + Bun app using Redux Toolkit and React Navigation v7. `index.ts` and `App.tsx` bootstrap navigation and auth hydration.
@@ -37,7 +37,7 @@ Peng Agent is a monolithic AI conversation platform for interacting with LLM pro
 - `/.github/workflows/` and `/.gitlab-ci.yml`: CI/CD definitions.
 
 ## Development Workflow
-- Backend install/run: use `uv`; start with `cd server && python main.py`.
+- Install and run the backend with `cd server && uv sync --locked --python 3.15 && uv run --locked python main.py`.
 - Backend tests: `cd server && uv run --with coverage coverage run -m unittest discover test`.
 - Backend lint: `cd server && uv tool run ruff check`.
 - Web install/run: use `bun`; `cd app/web && bun install`, then `bun run dev`.

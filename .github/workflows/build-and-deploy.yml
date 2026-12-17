@@ -25,13 +25,13 @@ jobs:
           version: "latest"
 
       - name: Set up Python
-        run: uv python install 3.12
+        run: uv python install 3.15
 
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential libpq-dev
 
       - name: Install Python dependencies
-        run: uv sync
+        run: uv sync --locked --python 3.15
         working-directory: ./server
 
       - name: Configure Datadog Test Optimization
@@ -138,7 +138,7 @@ jobs:
         if: matrix.language == 'python'
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Install uv for Python dependencies
         if: matrix.language == 'python'
@@ -148,9 +148,7 @@ jobs:
 
       - name: Install Python dependencies with uv
         if: matrix.language == 'python'
-        run: |
-          uv python install 3.12
-          uv sync
+        run: uv sync --locked --python 3.15
         working-directory: ${{ matrix.path }}
 
       - name: Setup Bun for JavaScript analysis

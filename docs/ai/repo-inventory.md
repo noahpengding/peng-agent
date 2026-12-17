@@ -11,7 +11,7 @@ Peng Agent is a full stack LLM chat system. It includes a Python FastAPI backend
 - `/.github/`: GitHub Actions workflows.
 
 ## 3. Main Technologies Detected
-- **Backend**: Python 3.12, FastAPI, Uvicorn, LangChain, LangGraph, SQLAlchemy, MySQL, Redis, Qdrant.
+- **Backend**: Python 3.15, FastAPI, Uvicorn, LangChain, LangGraph, SQLAlchemy, MySQL, Redis, Qdrant.
 - **Web Frontend**: TypeScript, React 19, Vite, Redux Toolkit, TailwindCSS.
 - **Mobile Frontend**: Expo 55, React Native 0.83, React Navigation.
 
@@ -32,7 +32,7 @@ Peng Agent is a full stack LLM chat system. It includes a Python FastAPI backend
 
 ## 7. Build, Run, Lint, Test Commands
 - **Backend**:
-  - Run: `cd server && python main.py`
+  - Run: `cd server && uv run --locked python main.py`
   - Test: `cd server && uv run --with coverage coverage run -m unittest discover test`
 - **Web Frontend**:
   - Install: `cd app/web && bun install`
