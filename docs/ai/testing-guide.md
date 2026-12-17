@@ -45,11 +45,13 @@ Test data in the backend is entirely mocked inline within the test files. There 
 The backend heavily relies on `unittest.mock`.
 - **Database/Redis Isolation**: External calls are consistently intercepted using `@patch` decorators (e.g., `@patch('handlers.auth_handlers.get_table_record')`).
 - **Object Mocking**: FastAPI requests and dependencies are stubbed using `MagicMock()` (e.g., simulating HTTP headers).
+- For environment-based configuration tests, evaluate `config/config.py` with `runpy.run_path` under `patch.dict(os.environ, ...)` as in `test_config.py`. Reloading the shared module can leave test credentials visible to imports that resolve later.
 
 ## 7. Critical Flows Covered by Tests
 - **Authentication**: JWT token generation, parsing, and validation (`test_handlers_auth.py`).
 - **Database Utilities**: Connection string generation, query formatting (`test_mysql_connect*.py`).
 - **API Routers**: Basic connectivity and response shapes (`test_api_routers.py`).
+- `test_lazy_imports.py` checks which dependencies load when importing the app and selecting tools. It uses a fresh Python process because test discovery can load those modules before the check runs.
 
 ## 8. Critical Flows Not Obviously Covered
 - **Integration Tests**: There are no tests verifying the actual database persistence logic end-to-end.

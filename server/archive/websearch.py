@@ -1,5 +1,6 @@
-from config.config import config
-from tavily import TavilyClient
+lazy from tavily import TavilyClient
+
+lazy from config.config import config
 
 
 def _tavily_search(query, num_results=5):

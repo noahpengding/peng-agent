@@ -1,7 +1,14 @@
 import unittest
 from unittest.mock import patch
-from handlers.file_handlers import file_uploader, file_upload_frontend_with_name, _safe_file_name, _extension_from_content_type
-import base64
+lazy import base64
+
+lazy from handlers.file_handlers import (
+    _extension_from_content_type,
+    _safe_file_name,
+    file_upload_frontend_with_name,
+    file_uploader,
+)
+
 
 class TestFileHandlers(unittest.TestCase):
     @patch('handlers.file_handlers.MinioStorage')

@@ -1,12 +1,12 @@
 import unittest
 from unittest.mock import patch
 
-from fastapi import HTTPException
-from pydantic import ValidationError
+lazy from fastapi import HTTPException
+lazy from pydantic import ValidationError
 
-from api.routers.chat_router import chat_feedback
-from models.agent_request import ChatFeedbackRequest
 from handlers import chat_handlers
+lazy from api.routers.chat_router import chat_feedback
+lazy from models.agent_request import ChatFeedbackRequest
 
 
 class TestChatFeedback(unittest.IsolatedAsyncioTestCase):

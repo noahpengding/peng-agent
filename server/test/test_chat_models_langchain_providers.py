@@ -1,11 +1,16 @@
 import unittest
-from types import SimpleNamespace
-from unittest.mock import MagicMock, call, patch
+lazy from types import SimpleNamespace
+lazy from unittest.mock import MagicMock, call, patch
 
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+lazy from langchain_core.language_models import BaseChatModel
+lazy from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 
-from services.chat_models import (
+lazy from services.chat_models import (
     claude_langchain,
     gemini_langchain,
     openrouter_langchain,

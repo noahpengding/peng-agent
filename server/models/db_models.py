@@ -1,10 +1,20 @@
-from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, TIMESTAMP, create_engine, ForeignKey
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.dialects.mysql import VARCHAR
-from config.config import config
 import threading
+from datetime import datetime
+
+from sqlalchemy import (
+    TIMESTAMP,
+    Column,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    create_engine,
+)
+from sqlalchemy.dialects.mysql import VARCHAR
+from sqlalchemy.ext.declarative import declarative_base
+lazy from sqlalchemy.orm import sessionmaker
+
+from config.config import config
 
 Base = declarative_base()
 

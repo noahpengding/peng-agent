@@ -1,10 +1,9 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from config.config import config
 import importlib.metadata
 
-# Import routers
-from .routers import (
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.routers import (
     auth_router,
     chat_router,
     memory_router,
@@ -15,6 +14,7 @@ from .routers import (
     upload_router,
     user_router,
 )
+from config.config import config
 
 __version__ = importlib.metadata.version("Peng-Agent")
 __author__ = importlib.metadata.metadata("Peng-Agent")["Author-email"]

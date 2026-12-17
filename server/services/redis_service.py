@@ -1,8 +1,8 @@
-from typing import Any, Dict, List, Optional
+lazy from typing import Any, Dict, List, Optional
 
-from utils.log import output_log
 from utils.mysql_connect import MysqlConnect
-from utils.redis import redis_cache
+lazy from utils.log import output_log
+lazy from utils.redis import redis_cache
 
 TABLES_ID = {
     "user": "user_name",

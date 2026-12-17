@@ -1,9 +1,11 @@
-from utils.minio_connection import MinioStorage
-from utils.log import output_log
-from config.config import config
-from utils.redis import redis_cache
-from io import BytesIO
-import pandas as pd
+lazy from io import BytesIO
+
+lazy import pandas as pd
+
+lazy from config.config import config
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
+lazy from utils.redis import redis_cache
 
 
 def get_all_tools():

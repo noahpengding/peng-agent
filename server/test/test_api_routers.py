@@ -1,7 +1,10 @@
 import unittest
 from unittest.mock import patch
+
 from fastapi.testclient import TestClient
+
 from api.api import app
+lazy from config.config import config
 
 client = TestClient(app)
 
@@ -33,7 +36,6 @@ class TestApiRouters(unittest.TestCase):
 
     @patch('handlers.auth_handlers.create_user')
     def test_signup_success(self, mock_create_user):
-        from config.config import config
         mock_create_user.return_value = {"user_name": "new_user"}
         
         response = client.post(

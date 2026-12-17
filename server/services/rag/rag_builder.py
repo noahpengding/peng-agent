@@ -1,18 +1,26 @@
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from services.rag.qdrant_api import Qdrant
-from handlers.model_utils import get_embedding_instance
-from config.config import config
-from utils.minio_connection import MinioStorage
-from services.redis_service import get_table_record, create_table_record, update_table_record
-from utils.log import output_log
-from datetime import datetime
-import os
-import tempfile
-import base64
-import io
-import fitz
-from PIL import Image
+lazy import base64
+lazy import io
+lazy import os
+lazy import tempfile
+lazy from datetime import datetime
+
+lazy import fitz
+lazy from langchain_community.document_loaders import PyPDFLoader
+lazy from langchain_text_splitters import RecursiveCharacterTextSplitter
+lazy from PIL import Image
+
+lazy from config.config import config
+lazy from handlers import chat_handlers, file_handlers
+lazy from handlers.model_utils import get_embedding_instance
+lazy from models.chat_config import ChatConfig
+lazy from services.rag.qdrant_api import Qdrant
+lazy from services.redis_service import (
+    create_table_record,
+    get_table_record,
+    update_table_record,
+)
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
 
 
 class RagBuilder:
@@ -92,7 +100,6 @@ class RagBuilder:
         self._add_to_db(local_path, "standard", file_path, create_by)
 
     def _pdf_page_to_base64(self, pdf_path: str, page_number: int):
-        from handlers.file_handlers import file_upload_frontend
         pdf_document = fitz.open(pdf_path)
         page = pdf_document.load_page(page_number - 1)
         pix = page.get_pixmap()
@@ -100,7 +107,9 @@ class RagBuilder:
         buffer = io.BytesIO()
         img.save(buffer, format="PNG")
         content = f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
-        uploaded_path, success = file_upload_frontend(content, "image/png", user_name=self.user_name)
+        uploaded_path, success = file_handlers.file_upload_frontend(
+            content, "image/png", user_name=self.user_name
+        )
         if success:
             return uploaded_path
         output_log(f"Failed to upload image for page {page_number} of PDF {pdf_path}", "error")
@@ -130,9 +139,6 @@ class RagBuilder:
         return chunks
 
     async def _process_single_image(self, base64_image):
-        from handlers.chat_handlers import chat_completions_handler
-        from models.chat_config import ChatConfig
-
         prompt = """
             The image attached is a handwriting note. Read and extract any information you can find. 
             Rules:
@@ -146,7 +152,7 @@ class RagBuilder:
             base_model=config.default_base_model,
         )
         try:
-            orc_result = await chat_completions_handler(
+            orc_result = await chat_handlers.chat_completions_handler(
                 user_name=self.user_name,
                 message=prompt,
                 knowledge_base=None,

@@ -1,4 +1,5 @@
 import logging
+
 from config.config import config
 
 logger = logging.getLogger(config.app_name)

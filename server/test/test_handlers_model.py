@@ -1,10 +1,21 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.model_handlers import (
-    get_model, check_multimodal, get_reasoning_effect, 
-    flip_avaliable, flip_multimodal, update_reasoning_effect,
-    avaliable_models, get_all_available_models, refresh_models
+from unittest.mock import MagicMock, patch
+
+lazy from handlers.model_handlers import (
+    avaliable_models,
+    check_multimodal,
+    flip_avaliable,
+    flip_multimodal,
+    get_all_available_models,
+    get_model,
+    get_reasoning_effect,
+    load_models_from_s3,
+    refresh_models,
+    save_models_to_s3,
+    update_reasoning_effect,
 )
+lazy from models.model_config import ModelConfig
+
 
 class TestModelHandlers(unittest.TestCase):
     @patch('handlers.model_handlers.get_table_records')
@@ -140,7 +151,6 @@ class TestModelHandlers(unittest.TestCase):
             refresh_models()
             
             self.assertEqual(mock_create.call_count, 2)
-            from models.model_config import ModelConfig
             expected_model = ModelConfig(
                 operator="op1",
                 model_name="op1/gpt-4",
@@ -161,7 +171,6 @@ class TestModelHandlers(unittest.TestCase):
         mock_get_records.return_value = [
             {"operator": "op1", "model_name": "op1/m1", "isAvailable": True, "reasoning_effect": "not a reasoning model"}
         ]
-        from handlers.model_handlers import save_models_to_s3
         save_models_to_s3()
         mock_save_local.assert_called_once()
 
@@ -169,12 +178,10 @@ class TestModelHandlers(unittest.TestCase):
     @patch('handlers.model_handlers.get_table_record')
     @patch('handlers.model_handlers.create_table_record')
     def test_load_models_from_s3(self, mock_create, mock_get_record, mock_get_local):
-        from models.model_config import ModelConfig
         mock_get_local.return_value = [
             ModelConfig(operator="op1", model_name="op1/m1", isAvailable=True)
         ]
         mock_get_record.return_value = None
-        from handlers.model_handlers import load_models_from_s3
         load_models_from_s3()
         mock_create.assert_called_once_with(
             "model",

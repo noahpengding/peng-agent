@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
-from fastapi.responses import Response
+lazy from fastapi.responses import Response
+lazy from starlette.concurrency import run_in_threadpool
+
 from handlers.auth_handlers import authenticate_request
-from starlette.concurrency import run_in_threadpool
+lazy from handlers import memory_handlers
 
 router = APIRouter()
 
@@ -13,10 +15,8 @@ async def options_memory():
 
 @router.post("/memory")
 async def memory(request: dict, auth: dict = Depends(authenticate_request)):
-    from handlers.memory_handlers import get_memory
-
     return await run_in_threadpool(
-        get_memory,
+        memory_handlers.get_memory,
         request["user_name"],
         request.get("page", 1),
         request.get("search", ""),
@@ -30,7 +30,5 @@ async def options_update_lt_memory():
 
 @router.post("/update_lt_memory")
 async def update_lt_memory(request: dict, auth: dict = Depends(authenticate_request)):
-    from handlers.memory_handlers import update_lt_memory
-
-    await update_lt_memory(request["user_name"])
+    await memory_handlers.update_lt_memory(request["user_name"])
     return {"message": "Long-term memory updated successfully"}

@@ -1,7 +1,12 @@
-from langchain_ollama import ChatOllama, OllamaEmbeddings
-from ollama import Client
+lazy import requests
+lazy from bs4 import BeautifulSoup
+lazy from langchain_ollama import ChatOllama, OllamaEmbeddings
+lazy from ollama import Client
+
 from config.config import config
-from utils.log import output_log
+lazy from models.model_config import ModelConfig
+lazy from utils.log import output_log
+lazy from utils.mysql_connect import MysqlConnect
 
 
 class Ollama:

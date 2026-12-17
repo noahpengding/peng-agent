@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
-from typing import Union, List, Literal
 from datetime import datetime
+from typing import List, Literal, Union
+
+from pydantic import BaseModel, Field
+
 from models.chat_config import ChatConfig
 
 

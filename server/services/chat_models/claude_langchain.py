@@ -1,31 +1,27 @@
-from typing import Any, Dict, List, Optional, Iterator
+from typing import Any, Callable, Dict, Iterator, List, Literal, Optional, Union
+lazy import ast
+lazy import json
+lazy from collections.abc import Sequence
 
-from langchain_core.callbacks import (
-    CallbackManagerForLLMRun,
-)
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import (
+from anthropic import Anthropic
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
+from pydantic import Field
+lazy from langchain_core.callbacks import CallbackManagerForLLMRun
+lazy from langchain_core.messages import (
     AIMessage,
     AIMessageChunk,
-    SystemMessage,
-    HumanMessage,
-    ToolMessage,
     BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
 )
-from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
-from pydantic import Field
+lazy from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+lazy from langchain_core.runnables import Runnable
+lazy from langchain_core.tools import BaseTool
+lazy from langchain_core.utils import function_calling
+
 from config.config import config
-from anthropic import Anthropic
-from utils.log import output_log
-
-from collections.abc import Sequence
-from typing import Callable, Literal, Union
-from langchain_core.tools import BaseTool
-from langchain_core.runnables import Runnable
-from langchain_core.language_models import LanguageModelInput
-
-import ast
-import json
+lazy from utils.log import output_log
 
 THINKING_BUDGET_TOKENS = int(8192 * 0.8)
 
@@ -186,10 +182,9 @@ class CustomClaude(BaseChatModel):
     ) -> Runnable[LanguageModelInput, BaseMessage]:
         if parallel_tool_calls is not None:
             kwargs["parallel_tool_calls"] = parallel_tool_calls
-        from langchain_core.utils.function_calling import convert_to_openai_tool
-
         formatted_tools = [
-            convert_to_openai_tool(tool, strict=strict) for tool in tools
+            function_calling.convert_to_openai_tool(tool, strict=strict)
+            for tool in tools
         ]
         tool_names = []
         for tool in formatted_tools:

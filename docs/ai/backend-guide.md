@@ -12,6 +12,8 @@ The Peng Agent backend is a monolithic Python application providing RESTful endp
 
 For Windows development, use WSL or the Linux container. The locked [ddtrace 4.17.3 release](https://pypi.org/project/ddtrace/4.17.3/#files) has no native Windows wheel for CPython 3.15.
 
+If you use a local `server/pyrightconfig.json`, set `pythonVersion` to `"3.15"` so Pyright accepts `lazy import`. Git ignores this file.
+
 ## 3. Entry Point
 - **File**: `server/main.py`
 - **Function**: Executes `api.setup.set_up()` (which provisions DB tables, loads Redis cache, and initializes Datadog APM tracing) before launching the Uvicorn server on the configured `host:port`.
@@ -63,7 +65,9 @@ FastAPI's `BackgroundTasks` are used in model-modifying routes (such as `/model_
 - Crawler4ai (Web Scraping Tool)
 - Datadog (APM & Tracing)
 
-The locked `langchain-mcp-adapters` 0.3.2 requires MCP 1.x. MCP 2.3.0 lacks the `RequestContext` import the adapter uses. When upgrading this pair, run `uv run --locked python -c "import services.tools.mcp_tools"` from `server/` because normal startup does not load that module.
+Provider and tool modules load on first use. Startup can load providers during model refresh. The first request for an unused integration pays its import cost and may surface a missing dependency. Phoenix and Hugging Face still require optional packages outside the lockfile.
+
+The locked `langchain-mcp-adapters` 0.3.2 requires MCP 1.x. MCP 2.3.0 lacks the `RequestContext` import the adapter uses. When upgrading this pair, run `uv run --locked python -c "from services.tools.mcp_tools import MultiServerMCPClient"` from `server/` to resolve the lazy client import without connecting to an MCP server.
 
 ## 15. Environment Variables
 Centralized in `server/config/config.py`. It uses a `pydantic.BaseModel` named `Config` to parse variables, applying defaults (e.g., `mysql_user: root`, `port: 8000`) if OS environment variables are not present.

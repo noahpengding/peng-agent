@@ -1,32 +1,27 @@
-from typing import Any, Dict, List, Optional, Iterator
+from typing import Any, Callable, Dict, Iterator, List, Literal, Optional, Union
+lazy import ast
+lazy import json
+lazy from collections.abc import Sequence
 
-from langchain_core.callbacks import (
-    CallbackManagerForLLMRun,
-)
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import (
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
+from openai import OpenAI
+from pydantic import Field
+lazy from langchain_core.callbacks import CallbackManagerForLLMRun
+lazy from langchain_core.messages import (
     AIMessage,
     AIMessageChunk,
-    SystemMessage,
-    HumanMessage,
-    ToolMessage,
     BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
 )
-from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
-from langchain_core.utils.function_calling import convert_to_openai_tool
-from pydantic import Field
+lazy from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+lazy from langchain_core.runnables import Runnable
+lazy from langchain_core.tools import BaseTool
+lazy from langchain_core.utils.function_calling import convert_to_openai_tool
+
 from config.config import config
-from openai import OpenAI
-from utils.log import output_log
-
-from collections.abc import Sequence
-from typing import Callable, Literal, Union
-from langchain_core.tools import BaseTool
-from langchain_core.runnables import Runnable
-from langchain_core.language_models import LanguageModelInput
-
-import ast
-import json
+lazy from utils.log import output_log
 
 
 class CustomOpenAICompletion(BaseChatModel):

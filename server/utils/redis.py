@@ -1,5 +1,5 @@
-import json
-from typing import Any, Dict, Iterable, List, Optional
+lazy import json
+lazy from typing import Any, Dict, Iterable, List, Optional
 
 import redis
 

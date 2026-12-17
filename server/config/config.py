@@ -1,7 +1,8 @@
+import importlib.metadata
 import json
 import os
+
 from pydantic import BaseModel
-import importlib.metadata
 
 
 class Config(BaseModel):

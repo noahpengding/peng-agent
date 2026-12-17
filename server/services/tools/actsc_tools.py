@@ -1,8 +1,11 @@
+lazy import tempfile
+lazy from math import exp, log
+
 from langchain_core.tools import StructuredTool
-from utils.minio_connection import MinioStorage
-import tempfile
-from math import exp, log
-import pandas as pd
+lazy import pandas as pd
+
+lazy from utils.minio_connection import MinioStorage
+
 
 def actsc_life_table(from_x: int, to_x: int, interest=0.05, A=0.00022, B=0.0000027, c=1.124):
     def p_x(x):

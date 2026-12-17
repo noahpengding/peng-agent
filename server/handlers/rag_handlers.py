@@ -1,7 +1,7 @@
-from services.redis_service import get_table_records
-from services.rag.rag_builder import RagBuilder
-from utils.log import output_log
-from utils.minio_connection import MinioStorage
+lazy from services.rag.rag_builder import RagBuilder
+lazy from services.redis_service import get_table_records
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
 
 
 def get_rag():

@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends
-from fastapi.responses import Response
+lazy from fastapi.responses import Response
+
 from handlers.auth_handlers import authenticate_request
+lazy from handlers import file_handlers
 
 router = APIRouter()
 
@@ -12,9 +14,7 @@ async def options_upload():
 
 @router.post("/upload")
 async def upload_file(request: dict, auth: dict = Depends(authenticate_request)):
-    from handlers.file_handlers import file_upload_frontend_with_name
-
-    upload_path, success = file_upload_frontend_with_name(
+    upload_path, success = file_handlers.file_upload_frontend_with_name(
         request["file_content"],
         request["content_type"],
         request.get("file_name"),

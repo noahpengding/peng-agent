@@ -1,7 +1,14 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from services.prompt_generator import system_prompt, add_human_message_to_prompt, add_image_to_prompt
-from langchain_core.messages import SystemMessage, HumanMessage
+from unittest.mock import MagicMock, patch
+
+lazy from langchain_core.messages import HumanMessage, SystemMessage
+
+lazy from services.prompt_generator import (
+    add_human_message_to_prompt,
+    add_image_to_prompt,
+    system_prompt,
+)
+
 
 class TestPromptGenerator(unittest.TestCase):
     @patch('services.prompt_generator.datetime')

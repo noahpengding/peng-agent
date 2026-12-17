@@ -1,12 +1,13 @@
 import unittest
-from unittest.mock import patch
-import os
-import importlib
-import config.config
+lazy import os
+lazy import runpy
+lazy from pathlib import Path
+lazy from unittest.mock import patch
+
 
 class TestConfig(unittest.TestCase):
     def setUp(self):
-        self.required_env = {
+        required_env = {
             "APP_NAME": "TestApp",
             "ENV": "test",
             "LOG_LEVEL": "DEBUG",
@@ -49,21 +50,19 @@ class TestConfig(unittest.TestCase):
             "SMTP_USERNAME": "user",
             "SMTP_PASSWORD": "pass"
         }
+        # Reloading the shared module would leak test credentials to lazy imports
+        # resolved by later tests. Evaluate the config in a separate namespace.
+        config_file = Path(__file__).resolve().parents[1] / "config" / "config.py"
+        with patch.dict(os.environ, required_env):
+            self.config = runpy.run_path(str(config_file))["config"]
 
     def test_config_load(self):
-        with patch.dict(os.environ, self.required_env):
-            # Reload the module to pick up the patched environment
-            importlib.reload(config.config)
-            test_config = config.config.config
-            self.assertEqual(test_config.app_name, "TestApp")
-            self.assertEqual(test_config.log_level, "DEBUG")
+        self.assertEqual(self.config.app_name, "TestApp")
+        self.assertEqual(self.config.log_level, "DEBUG")
 
     def test_config_defaults(self):
-        with patch.dict(os.environ, self.required_env):
-            importlib.reload(config.config)
-            test_config = config.config.config
-            self.assertEqual(test_config.s3_bucket, "test")
-            self.assertEqual(test_config.jwt_secret_key, "secret")
+        self.assertEqual(self.config.s3_bucket, "test")
+        self.assertEqual(self.config.jwt_secret_key, "secret")
 
 if __name__ == '__main__':
     unittest.main()

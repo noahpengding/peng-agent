@@ -1,16 +1,19 @@
-from models.model_config import ModelConfig
-from utils.log import output_log
-from utils.minio_connection import MinioStorage
-from handlers.operator_handlers import get_all_operators, update_operator
-from config.config import config
-from io import BytesIO
-from services.redis_service import (
+lazy from io import BytesIO
+
+lazy import pandas as pd
+
+lazy from config.config import config
+lazy from handlers import model_utils
+lazy from handlers.operator_handlers import get_all_operators, update_operator
+lazy from models.model_config import ModelConfig
+lazy from services.redis_service import (
     create_table_record,
     get_table_record,
     get_table_records,
     update_table_record,
 )
-import pandas as pd
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
 
 
 def _rank_sort_key(value) -> tuple[int, int | str]:
@@ -78,9 +81,9 @@ def refresh_models():
     current_models = {model["model_name"] for model in current_models if isinstance(model, dict)}
     for operator in get_all_operators():
         try:
-            from handlers.model_utils import get_model_instance
-
-            model_ins = get_model_instance(model_name="", operator_name=operator.operator)
+            model_ins = model_utils.get_model_instance(
+                model_name="", operator_name=operator.operator
+            )
             if model_ins is None:
                 continue
             models = model_ins.list_models()

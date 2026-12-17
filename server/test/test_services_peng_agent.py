@@ -1,11 +1,11 @@
 import unittest
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, mock_open, patch
+lazy from types import SimpleNamespace
+lazy from unittest.mock import AsyncMock, MagicMock, mock_open, patch
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langgraph.graph import END
+lazy from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+lazy from langgraph.graph import END
 
-from services.peng_agent import PengAgent
+lazy from services.peng_agent import PengAgent
 
 
 def ai_message(block):

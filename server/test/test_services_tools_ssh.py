@@ -1,12 +1,13 @@
-import json
 import unittest
 from unittest.mock import MagicMock, mock_open, patch
+lazy import json
 
-from services.tools.ssh_tools import (
+lazy from services.tools.ssh_tools import (
     _establish_ssh_connection,
     code_execution_tool,
     execute_ssh_command,
 )
+
 
 class TestSshTools(unittest.TestCase):
     @patch("services.tools.ssh_tools.MinioStorage")

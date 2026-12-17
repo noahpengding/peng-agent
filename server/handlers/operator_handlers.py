@@ -1,14 +1,16 @@
-from utils.minio_connection import MinioStorage
-from models.operator_config import OperatorConfig
-from services.redis_service import (
+lazy from io import BytesIO
+
+lazy import pandas as pd
+
+lazy from config.config import config
+lazy from models.operator_config import OperatorConfig
+lazy from services.redis_service import (
     create_table_record,
     get_table_record,
     get_table_records,
     update_table_record,
 )
-from config.config import config
-from io import BytesIO
-import pandas as pd
+lazy from utils.minio_connection import MinioStorage
 
 
 def _id_sort_key(record: dict) -> tuple[int, int | str]:

@@ -1,6 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.model_utils import get_model_instance, get_embedding_instance
+from unittest.mock import MagicMock, patch
+
+lazy from handlers.model_utils import get_embedding_instance, get_model_instance
+
 
 class TestModelUtils(unittest.TestCase):
     @patch('handlers.model_utils.get_operator')

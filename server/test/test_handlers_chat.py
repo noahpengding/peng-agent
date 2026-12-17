@@ -1,8 +1,14 @@
 import unittest
-from unittest.mock import patch, MagicMock, AsyncMock
-from handlers.chat_handlers import _generate_prompt_params, chat_handler, chat_completions_handler
-from models.chat_config import ChatConfig
-import json
+from unittest.mock import AsyncMock, MagicMock, patch
+lazy import json
+
+lazy from handlers.chat_handlers import (
+    _generate_prompt_params,
+    chat_completions_handler,
+    chat_handler,
+)
+lazy from models.chat_config import ChatConfig
+
 
 class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
     @patch('handlers.chat_handlers.prompt_generator')

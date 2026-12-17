@@ -1,4 +1,4 @@
-from utils.log import output_log
+lazy from utils.log import output_log
 
 TEMP_RESPONSE = ""
 

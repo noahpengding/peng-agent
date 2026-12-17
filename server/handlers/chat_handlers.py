@@ -1,16 +1,16 @@
-from models.chat_config import ChatConfig
-from services.peng_agent import PengAgent, AgentState
-from utils.log import output_log
-from utils.mysql_connect import MysqlConnect
-import services.prompt_generator as prompt_generator
-from fastapi.responses import StreamingResponse, JSONResponse
-from langchain_core.messages import (
-    AIMessage,
-)
-from typing import List
-import json
-from typing import AsyncIterator
-from ddtrace.llmobs import LLMObs
+lazy import json
+lazy import random
+lazy from typing import AsyncIterator, List
+
+lazy from ddtrace.llmobs import LLMObs
+lazy from fastapi.responses import JSONResponse, StreamingResponse
+lazy from langchain_core.messages import AIMessage
+
+lazy from models.chat_config import ChatConfig
+lazy from services import prompt_generator
+lazy from services.peng_agent import AgentState, PengAgent
+lazy from utils.log import output_log
+lazy from utils.mysql_connect import MysqlConnect
 
 
 def _generate_prompt_params(
@@ -49,7 +49,6 @@ def _generate_prompt_params(
             }
         )
     else:
-        import random
         chat_id = f"temp_chat_{user_name}_{random.randint(1000, 9999)}"
 
     return prompt, chat_id

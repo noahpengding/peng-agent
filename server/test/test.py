@@ -1,6 +1,11 @@
-import os
-import sys
-import uvicorn
+lazy import os
+lazy import sys
+
+lazy import uvicorn
+
+lazy from api.api import app
+lazy from api.setup import set_up
+lazy from config.config import config
 
 if __name__ == "__main__":
     dotenv_path = os.path.join(
@@ -14,10 +19,6 @@ if __name__ == "__main__":
 
     SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
     sys.path.append(os.path.dirname(SCRIPT_DIR + "../"))
-    from api.api import app
-    from api.setup import set_up
-    from config.config import config
-
     set_up()
     uvicorn.run(
         app, host=config.host, port=config.port, log_level=config.log_level.lower()

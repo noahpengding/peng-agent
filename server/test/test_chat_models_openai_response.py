@@ -1,17 +1,16 @@
-import base64
 import unittest
-from types import SimpleNamespace
-from unittest.mock import call, patch, sentinel
+from unittest.mock import patch
+lazy import base64
+lazy from types import SimpleNamespace
 
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import (
+lazy from langchain_core.messages import (
     AIMessage,
     HumanMessage,
     SystemMessage,
     ToolMessage,
 )
 
-from services.chat_models.openai_response import CustomOpenAIResponse
+lazy from services.chat_models.openai_response import CustomOpenAIResponse
 
 
 class TestCustomOpenAIResponse(unittest.TestCase):

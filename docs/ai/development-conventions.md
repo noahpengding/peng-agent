@@ -40,7 +40,9 @@
 - Frontend: `/src/components`, `/src/screens`, `/src/store`, `/src/services`, `/src/hooks`, `/src/utils`.
 
 ## 10. Import/Export Conventions
-- **Python:** Standard library -> Third party -> Local absolute imports (e.g. `from utils.log import output_log`).
+- Keep Python imports at the top of the module, grouped by standard library, third-party packages, then local absolute imports.
+- Use Python 3.15 [lazy imports](https://docs.python.org/3.15/reference/simple_stmts.html#lazy-imports) for dependencies first used in a function or conditional branch. Keep imports eager when defining classes, registering routes or tools, or evaluating defaults and schemas at module load.
+- When a router and its handler share a name, import the module with `lazy from handlers import tool_handlers` and call `tool_handlers.update_tools()`. This keeps the lookup unambiguous and lets tests patch the handler on each call.
 - **TypeScript:** Heavily utilizes absolute path aliases starting with `@/` for project roots (e.g., `import { AppDispatch } from '@/store';`). 
 
 ## 11. Formatting/Linting Conventions
@@ -49,7 +51,7 @@
 
 ## 12. Patterns to Copy
 - **Safe Async Cleanup:** Frontend `useEffect` hooks fetching data set a local `let mounted = true;` flag, and check `if (!mounted) return;` inside the `.then()` block to prevent state updates on unmounted components.
-- **Centralized Logging:** The backend always uses `from utils.log import output_log` rather than native `print()`.
+- Use `lazy from utils.log import output_log` for backend logging inside functions.
 
 ## 13. Patterns Not to Copy (Anti-patterns)
 - **Monolithic Components:** Do not add hundreds of lines to `ChatInterface.tsx` or `ChatScreen.tsx`. Break new features into smaller sub-components.

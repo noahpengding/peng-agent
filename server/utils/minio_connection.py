@@ -1,10 +1,12 @@
-import boto3
-from botocore.exceptions import ClientError
-from config.config import config
-from utils.log import output_log
-import os
 import threading
+lazy import os
 
+lazy import boto3
+lazy from botocore.exceptions import ClientError
+
+from config.config import config
+lazy from services import redis_service
+lazy from utils.log import output_log
 
 _clients = {}
 _lock = threading.RLock()
@@ -12,10 +14,7 @@ _lock = threading.RLock()
 
 def _get_user_s3_credentials(user_name: str):
     try:
-        # Lazy import avoids circular import issues at module load time.
-        from services.redis_service import get_table_record
-
-        user = get_table_record("user", user_name)
+        user = redis_service.get_table_record("user", user_name)
         if not user:
             return None, None
         access_key = (user.get("s3_access_key") or "").strip()

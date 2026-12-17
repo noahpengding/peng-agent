@@ -1,10 +1,12 @@
-import paramiko
-import json
-import os
+lazy import json
+lazy import os
+lazy from io import BytesIO, StringIO
+
 from langchain_core.tools import StructuredTool
-from utils.minio_connection import MinioStorage
-from config.config import config
-from io import StringIO, BytesIO
+lazy import paramiko
+
+lazy from config.config import config
+lazy from utils.minio_connection import MinioStorage
 
 
 def _establish_ssh_connection(hostname: str):
