@@ -111,8 +111,19 @@ def add_knowledge_base_to_prompt(knowledge_base, message) -> list[SystemMessage]
         rag = rag_usage.RagUsage(collection_name=knowledge_base)
         result = rag.similarity_search(message, k=5, score_threshold=0.3)
         context = "\n\n".join([doc.page_content for doc in result])
+        if context == "":
+            context = "NONE"
         return [SystemMessage(f"Knowledge Base Context:\n{context}")]
     return []
+
+
+def add_previous_conversation_to_prompt(message) -> list[SystemMessage]:
+    rag = rag_usage.RagUsage(collection_name="history")
+    result = rag.similarity_search(message, k=3, score_threshold=0.6)
+    context = "\n\n".join([doc.page_content for doc in result])
+    if context == "":
+        context = "NONE"
+    return [SystemMessage(f"Previous Conversation/Tool messsage about this topic:\n{context}")]
 
 
 def _download_image_to_base64(image, user_name, mime_type="image/png"):

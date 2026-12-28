@@ -6,6 +6,7 @@ lazy from ddtrace.llmobs import LLMObs
 lazy from fastapi.responses import JSONResponse, StreamingResponse
 lazy from langchain_core.messages import AIMessage
 
+lazy from handlers.rag_handlers import index_text
 lazy from models.chat_config import ChatConfig
 lazy from services import prompt_generator
 lazy from services.peng_agent import AgentState, PengAgent
@@ -25,6 +26,7 @@ def _generate_prompt_params(
         prompt += prompt_generator.system_prompt(user_name, mysql_conn, chat_config.tools_name, chat_config.ip_address)
         prompt += prompt_generator.add_short_term_memory_to_prompt(chat_config.short_term_memory, mysql_conn, chat_config.base_model, user_name)
         prompt += prompt_generator.add_knowledge_base_to_prompt(knowledge_base, message)
+        prompt += prompt_generator.add_previous_conversation_to_prompt(message)
 
         chat = mysql_conn.create_record(
             table="chat",
@@ -140,6 +142,7 @@ async def chat_handler(
                                 temp_chat=chat_config.temp_chat,
                                 call_id=tool_call_id,
                             )
+                            index_text(user_name, chunk_content, "history")
                     else:
                         chunk_content = ""
                         chunk_type = ""
@@ -152,6 +155,7 @@ async def chat_handler(
                                 mysql_conn=mysql,
                                 temp_chat=chat_config.temp_chat,
                             )
+                            index_text(user_name, full_response, "history")
                         pre_chunk_type = chunk_type
                         full_response = ""
                     if isinstance(chunk_content, str):

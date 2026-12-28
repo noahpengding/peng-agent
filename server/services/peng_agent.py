@@ -12,7 +12,6 @@ lazy from models.chat_config import ChatConfig
 lazy from services.tools import tools_routers as tool_router
 lazy from utils.log import output_log
 
-
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
 

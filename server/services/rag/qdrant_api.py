@@ -62,6 +62,10 @@ class Qdrant:
         self._remove_document(local_path)
         self.qdrant_vector.add_texts(texts)
 
+    def add_text_without_source(self, texts):
+        self.setup()
+        self.qdrant_vector.add_texts(texts)
+
     def get_all_collections(self):
         collections = self.client.get_collections()
         collection_names = [collection.name for collection in collections.collections]

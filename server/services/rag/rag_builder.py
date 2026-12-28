@@ -93,11 +93,9 @@ class RagBuilder:
         self._add_to_db(local_path, type_of_file, file_path)
         os.remove(local_path)
 
-    def text_process(self, local_path, text, file_path, create_by="Text") -> None:
+    def text_process(self, text) -> None:
         chunks = self._pure_text_text_process(text)
-        output_log(f"Text chunks: {chunks}", "debug")
-        self.qdrant.add_texts(local_path.split("/")[-1], chunks)
-        self._add_to_db(local_path, "standard", file_path, create_by)
+        self.qdrant.add_text_without_source(chunks)
 
     def _pdf_page_to_base64(self, pdf_path: str, page_number: int):
         pdf_document = fitz.open(pdf_path)
