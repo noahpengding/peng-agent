@@ -1,4 +1,5 @@
 import unittest
+lazy import os
 lazy import subprocess
 lazy import sys
 lazy from pathlib import Path
@@ -35,14 +36,36 @@ assert tools
 assert "langchain_community.agent_toolkits.openapi.toolkit" in sys.modules
 """
 
+# Install the same LangChain instrumentation as LLMObs before LangGraph defines
+# its embedding classes. No database, model request or Datadog agent is needed.
+TRACED_AGENT_PROBE = """\
+import sys
+
+import ddtrace
+
+from handlers import chat_handlers
+
+ddtrace.patch(langchain=True)
+assert "services.peng_agent" not in sys.modules
+agent = chat_handlers.PengAgent("test", "openai", "test", [])
+assert agent.graph is not None
+"""
+
 
 class TestLazyImports(unittest.TestCase):
-    def test_dependencies_load_on_first_use(self):
+    def run_probe(self, probe):
         result = subprocess.run(
-            [sys.executable, "-c", IMPORT_PROBE],
+            [sys.executable, "-c", probe],
             cwd=Path(__file__).resolve().parents[1],
+            env={**os.environ, "DD_INSTRUMENTATION_TELEMETRY_ENABLED": "false"},
             capture_output=True,
             text=True,
             timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_dependencies_load_on_first_use(self):
+        self.run_probe(IMPORT_PROBE)
+
+    def test_first_agent_creation_with_langchain_tracing(self):
+        self.run_probe(TRACED_AGENT_PROBE)

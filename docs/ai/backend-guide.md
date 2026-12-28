@@ -54,6 +54,8 @@ The codebase utilizes explicit `try/except` blocks in the `handlers/` layer. Err
 ## 12. Logging Pattern
 A custom logger utility `utils.log.output_log(message, level)` is used throughout the codebase. Additionally, Datadog tracing (`ddtrace`) is initialized at startup for APM observability.
 
+Keep the uv constraint `wrapt>=2.2.1` for Datadog's LangChain instrumentation. On Python 3.15, `wrapt` 1.17.3 can raise `TypeError: missing 1 required positional argument` when LangGraph defines `EmbeddingsLambda` after tracing starts. This can surface when the first chat resolves `PengAgent`. The [wrapt release notes](https://wrapt.readthedocs.io/en/latest/changes.html#version-2-2-0) describe the fix for calls without positional arguments. The locked `ddtrace` excludes `wrapt` 2.2.0.
+
 The Python 3.15 migration removed the unused `openinference-instrumentation-langchain` dependency. Versions 0.1.66 through [0.1.94](https://pypi.org/project/openinference-instrumentation-langchain/0.1.94/) require Python below 3.15. Check its Python requirement before adding it back for Phoenix.
 
 ## 13. Background Jobs/Tasks

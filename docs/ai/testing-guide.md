@@ -51,7 +51,7 @@ The backend heavily relies on `unittest.mock`.
 - **Authentication**: JWT token generation, parsing, and validation (`test_handlers_auth.py`).
 - **Database Utilities**: Connection string generation, query formatting (`test_mysql_connect*.py`).
 - **API Routers**: Basic connectivity and response shapes (`test_api_routers.py`).
-- `test_lazy_imports.py` checks which dependencies load when importing the app and selecting tools. It uses a fresh Python process because test discovery can load those modules before the check runs.
+- `test_lazy_imports.py` checks which dependencies load when importing the app and selecting tools. A separate process enables Datadog's LangChain instrumentation before creating the first real `PengAgent` through `chat_handlers`. Run `uv run --locked python -m unittest discover -s test -p test_lazy_imports.py` from `server/` after changing tracing or graph dependencies. Test discovery in the parent process can preload LangGraph and hide import-order failures.
 
 ## 8. Critical Flows Not Obviously Covered
 - **Integration Tests**: There are no tests verifying the actual database persistence logic end-to-end.
