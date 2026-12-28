@@ -86,6 +86,7 @@ class PengAgent:
             chat_config = ChatConfig(
                 operator=config.default_operator,
                 base_model=config.default_base_model,
+                temp_chat=True,
             )
             try:
                 truncated_observation = await chat_handlers.chat_completions_handler(

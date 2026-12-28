@@ -19,14 +19,13 @@ def _generate_prompt_params(
     
 
     prompt = []
-    prompt += prompt_generator.system_prompt(user_name, mysql_conn, chat_config.tools_name, chat_config.ip_address)
-    prompt += prompt_generator.add_short_term_memory_to_prompt(chat_config.short_term_memory, mysql_conn, chat_config.base_model, user_name)
-    prompt += prompt_generator.add_image_to_prompt(chat_config.base_model, image, user_name=user_name)
-    prompt += prompt_generator.add_knowledge_base_to_prompt(knowledge_base, message)
-    prompt += prompt_generator.add_human_message_to_prompt(message)
     output_log(f"Generated Prompt: {prompt}", "DEBUG")
 
     if not chat_config.temp_chat:
+        prompt += prompt_generator.system_prompt(user_name, mysql_conn, chat_config.tools_name, chat_config.ip_address)
+        prompt += prompt_generator.add_short_term_memory_to_prompt(chat_config.short_term_memory, mysql_conn, chat_config.base_model, user_name)
+        prompt += prompt_generator.add_knowledge_base_to_prompt(knowledge_base, message)
+
         chat = mysql_conn.create_record(
             table="chat",
             data={
@@ -51,6 +50,8 @@ def _generate_prompt_params(
     else:
         chat_id = f"temp_chat_{user_name}_{random.randint(1000, 9999)}"
 
+    prompt += prompt_generator.add_image_to_prompt(chat_config.base_model, image, user_name=user_name)
+    prompt += prompt_generator.add_human_message_to_prompt(message)
     return prompt, chat_id
 
 
