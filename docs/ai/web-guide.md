@@ -52,6 +52,10 @@ All API calls pass through a centralized wrapper `apiCall` in `src/utils/apiUtil
 ## 9. Forms/Validation
 Forms use native React controlled components. No heavy form validation libraries (like react-hook-form or formik) are present in `package.json`.
 
+- On `/model`, the Reasoning Effect presets are Not a Reasoning Model (default, `not a reasoning model`), Low (`low`), Medium (`medium`), and High (`high`). Selecting a preset saves it immediately. `not a reasoning model` uses the default setup for the model API in the backend.
+- Custom opens a text field for that model. Save or Enter sends the text unchanged as `reasoning_effect` with `model_name` to `POST /model_reasoning_effect`. Values outside the presets from `GET /model` reopen in the custom field. Use `model_name` to identify rows because model records can omit `id`.
+- The current update handler returns HTTP 200 with a “model not found” string even after a successful write. To verify persistence, check `reasoning_effect` on the matching row from `GET /model`.
+
 ## 10. Styling/Theme/Design System
 - **CSS Framework**: TailwindCSS v4 (`@tailwindcss/postcss`).
 - **Convention**: Mix of Tailwind utility classes and component-specific stylesheets (e.g., `ChatInterface.css`, `Login.css`). Follows the "Technical & Moody" design ethos.
