@@ -256,6 +256,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up JDK for local Android build
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: app/mobile/.java-version
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:

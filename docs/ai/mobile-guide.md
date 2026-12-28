@@ -68,8 +68,26 @@ The app uses several Expo plugins for native device capabilities:
 ## 13. Build Variants/Flavors
 - Managed via Expo Application Services (EAS).
 - Defined in `eas.json` (Profiles for dev, preview, production) and configured with a specific `projectId` in `app.config.js`.
-- `.github/workflows/build-and-deploy.yml` uploads both preview and production Android bundles to Google Play's `internal` track with `status: completed`.
-- Both upload steps set `changesNotSentForReview: true` because Google Play rejects automatic review submission for this app. This allows the edit to be committed; changes requiring review must then be sent for review manually from the Google Play Console UI. The review-submission flag is separate from the release status.
+- The `mobile-preview` job in `.github/workflows/build-and-deploy.yml` builds the Android bundle locally on the runner and uploads it to Google Play's `internal` track with `status: completed`.
+- The upload sets `changesNotSentForReview: true` because Google Play rejects automatic review submission for this app. Submit changes that require review manually in Google Play Console.
+
+### Android preview builds
+Use JDK 17 for Android builds. CI reads `app/mobile/.java-version` with `actions/setup-java`. The [runner image](https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md#java) defaulted to Java 25 when the [preview job failed during Expo's CMake configuration](https://github.com/noahpengding/peng-agent/actions/runs/52230928296/job/161519283125#step:8:1008). Expo SDK 55 generates a Gradle 9.0.0 wrapper. [Java 25 requires Gradle 9.1 or later](https://docs.gradle.org/current/userguide/compatibility.html).
+
+[Local EAS builds](https://docs.expo.dev/build-reference/local-builds/) use the host toolchain. If your shell does not select Java from `.java-version`, set `JAVA_HOME` and `PATH` before building. This example assumes Ubuntu x86-64 with OpenJDK 17, the Android SDK and NDK, and Expo credentials configured. Run it from `app/mobile`.
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+javac -version
+bun install --frozen-lockfile
+bunx eas build --platform android --profile preview --local --output=./preview.aab --non-interactive
+```
+
+When JDK 17 is missing, Gradle uses React Native's Foojay resolver to locate a download. This requires network access. Foojay 0.5.0 references `JvmVendorSpec.IBM_SEMERU`, which Gradle 9 removed. Bun applies [React Native's upstream fix](https://github.com/react/react-native/pull/56210) through `patchedDependencies` for `@react-native/gradle-plugin@0.83.10`, updating only the resolver to 1.0.0. Once React Native ships the fix in the version used here, remove the patch file and its `package.json` entry and regenerate `bun.lock`.
+
+To verify the Gradle plugins without an Android SDK, run `bunx expo prebuild --platform android --no-install` in a clean mobile checkout after installing dependencies. From the generated `android` directory run `./gradlew -p ../node_modules/@react-native/gradle-plugin :settings-plugin:jar :react-native-gradle-plugin:jar`.
 
 ## 14. Environment/Config
 - `app.config.js` reads `process.env.API_URL` during build time and embeds it into the app bundle under `expo.extra.apiUrl`.
