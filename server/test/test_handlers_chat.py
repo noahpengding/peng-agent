@@ -19,6 +19,7 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         mock_prompt_gen.add_short_term_memory_to_prompt.return_value = []
         mock_prompt_gen.add_image_to_prompt.return_value = []
         mock_prompt_gen.add_knowledge_base_to_prompt.return_value = []
+        mock_prompt_gen.add_previous_conversation_to_prompt.return_value = []
         mock_prompt_gen.add_human_message_to_prompt.return_value = [{"role": "user", "content": "hi"}]
 
         chat_config = ChatConfig(
