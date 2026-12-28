@@ -1443,7 +1443,7 @@ wheels = [
 
 [[package]]
 name = "peng-agent"
-version = "2.4.9"
+version = "2.4.10"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
