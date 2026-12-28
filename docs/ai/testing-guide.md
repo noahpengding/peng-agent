@@ -32,11 +32,13 @@ The repository employs an asymmetric testing strategy. The Python backend is str
 
 ## 4. How to Run Lint/Format/Typecheck
 
-- **Backend Linting**: `cd server && uv tool run ruff check`
+- Run `cd server && uv tool run ruff@0.17.8 check` for backend linting. Append `--fix` to apply safe fixes locally.
 - **Web Linting**: `cd app/web && bun run lint`
 - **Web Formatting**: `cd app/web && bun run format` (runs Prettier)
 - **Web Typecheck**: `cd app/web && bun run build` (runs `tsc -b`)
 - **Mobile Linting**: `cd app/mobile && bun run lint`
+
+Ruff [added support for Python 3.15 lazy imports in 0.15.6](https://github.com/astral-sh/ruff/releases/tag/0.15.6). The versioned command bypasses an [older Ruff installed through uv](https://docs.astral.sh/uv/concepts/tools/#tool-versions). The backend explicitly selects `E4`, `E7`, `E9`, and `F` to preserve the checks it used before [Ruff 0.16 changed the defaults](https://astral.sh/blog/ruff-v0.16.0).
 
 ## 5. How Test Data is Created
 Test data in the backend is entirely mocked inline within the test files. There are no dedicated test database seeders or global factories. Data structures (like fake JWT tokens or database records) are instantiated manually as dictionaries in the test cases.
@@ -64,7 +66,7 @@ The backend heavily relies on `unittest.mock`.
 |---|---|---|---|
 | Backend Unit Tests | `uv run python -m unittest ...` | Yes | Runs on GitHub Actions |
 | Backend Coverage | `coverage run ...` -> Datadog | Yes | Uploads report to Datadog |
-| Backend Lint | `ruff check` | Yes | Fails pipeline on lint errors |
+| Backend Lint | `uv tool run ruff@0.17.8 check` | No | Run locally from `server/`. Neither CI workflow runs Ruff. |
 | Web Lint | `bun run lint` | Yes | Fails pipeline on lint errors |
 | Mobile Lint | `bun run lint` | Yes | Fails pipeline on lint errors |
 | CodeQL Security | `github/codeql-action` | Yes | Scans Python & Javascript code |

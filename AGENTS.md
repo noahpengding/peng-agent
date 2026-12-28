@@ -39,7 +39,7 @@ Peng Agent is a monolithic AI conversation platform for interacting with LLM pro
 ## Development Workflow
 - Install and run the backend with `cd server && uv sync --locked --python 3.15 && uv run --locked python main.py`.
 - Backend tests: `cd server && uv run --with coverage coverage run -m unittest discover test`.
-- Backend lint: `cd server && uv tool run ruff check`.
+- Backend lint: `cd server && uv tool run ruff@0.17.8 check`.
 - Web install/run: use `bun`; `cd app/web && bun install`, then `bun run dev`.
 - Web build/lint: `cd app/web && bun run build` and `cd app/web && bun run lint`.
 - Mobile install/run: `cd app/mobile && bun install`, then `bun run start`, `bun run android`, or `bun run ios`.
@@ -48,7 +48,7 @@ Peng Agent is a monolithic AI conversation platform for interacting with LLM pro
 - When changing backend models or route shapes, update both frontends manually in lockstep.
 
 ## Testing Strategy
-- Backend uses stdlib `unittest` with heavy mocking and coverage tracking. CI enforces backend tests, coverage, and `ruff`.
+- Backend uses stdlib `unittest` with heavy mocking and coverage tracking. CI runs backend tests and coverage. Run Ruff locally.
 - The documented backend coverage budget is 50% or higher.
 - Web and mobile currently have no Jest/Vitest/Detox-style test suites. Quality is verified with linting and, for web, production build/typecheck.
 - Frontend regressions in streaming state and Redux mutations are especially risky because there are no automated UI or state tests.

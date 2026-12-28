@@ -46,7 +46,7 @@
 - **TypeScript:** Heavily utilizes absolute path aliases starting with `@/` for project roots (e.g., `import { AppDispatch } from '@/store';`). 
 
 ## 11. Formatting/Linting Conventions
-- Backend: `ruff` (enforced in CI).
+- Run `uv tool run ruff@0.17.8 check` from `server/` before submitting backend changes.
 - Frontend: `eslint` and `prettier` run via Bun (enforced in CI).
 
 ## 12. Patterns to Copy

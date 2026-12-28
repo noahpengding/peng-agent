@@ -81,4 +81,9 @@ packages = ["api", "config", "models", "handlers", "services"]
 constraint-dependencies = ["wrapt>=2.2.1"]
 
 [tool.ruff]
+required-version = ">=0.15.6"
 extend-exclude = ["archive/**", "test/**"]
+
+[tool.ruff.lint]
+# Preserve the backend's checks from before Ruff 0.16 changed the defaults.
+select = ["E4", "E7", "E9", "F"]
