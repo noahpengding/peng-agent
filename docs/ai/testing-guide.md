@@ -64,12 +64,16 @@ The backend heavily relies on `unittest.mock`.
 
 | Quality gate | Command/config | Required before merge? | Notes |
 |---|---|---|---|
-| Backend Unit Tests | `uv run python -m unittest ...` | Yes | Runs on GitHub Actions |
-| Backend Coverage | `coverage run ...` -> Datadog | Yes | Uploads report to Datadog |
+| Backend Unit Tests | `uv run --locked --with coverage coverage run -m unittest discover test` | Yes | Runs on every GitHub Actions push and pull request |
+| Backend Coverage | `uv run --locked --with coverage coverage xml -o coverage.xml` | Yes | Uploads the XML report to Datadog when `DD_API_KEY` is available |
 | Backend Lint | `uv tool run ruff@0.17.8 check` | No | Run locally from `server/`. Neither CI workflow runs Ruff. |
 | Web Lint | `bun run lint` | Yes | Fails pipeline on lint errors |
 | Mobile Lint | `bun run lint` | Yes | Fails pipeline on lint errors |
 | CodeQL Security | `github/codeql-action` | Yes | Scans Python & Javascript code |
+
+When `DD_API_KEY` is available, GitHub Actions also runs `uv run --locked --with coverage ddtrace-run python -m unittest discover -s test` from `server/` for [Datadog Test Optimization](https://docs.datadoghq.com/tests/setup/python/?tab=unittest). The `coverage` package lets Datadog collect per-test coverage when enabled.
+
+Keep the tracer in the project's Python environment. In [job 161497343316](https://github.com/noahpengding/peng-agent/actions/runs/52224330639/job/161497343316), the Datadog setup action put a Python 3.14 package directory first on `PYTHONPATH`. Python 3.15 could not load `ddtrace.internal.native._native` from that directory. The error surfaced when the feedback tests first accessed the lazy `LLMObs` import.
 
 ## 10. Recommended Tests for Future Changes
 If making substantial changes, agents should:
