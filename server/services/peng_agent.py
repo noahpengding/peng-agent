@@ -170,7 +170,7 @@ class PengAgent:
                 )
             }
         # Exceeded tool call limit
-        if self.total_tool_calls == 0:
+        if self.total_tool_calls <= 0:
             message = "Tool call limit reached. No more tool calls can be made. Try to generate the final response based on the history."
             self.tools = {}
             return {
