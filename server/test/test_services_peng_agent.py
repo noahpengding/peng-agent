@@ -225,7 +225,7 @@ class TestPengAgent(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Invalid tool call", result["messages"].text)
 
     async def test_call_tools_stops_at_limit(self):
-        self.agent.total_tool_calls = 1
+        self.agent.total_tool_calls = 0
         self.agent.tools = {"search": "tool"}
         message = ai_message(
             {

@@ -25,6 +25,7 @@ from config.config import config
 lazy from utils.log import output_log
 
 
+
 class CustomXAIResponse(BaseChatModel):
     model_name: str = Field(alias="model")
     reasoning_effect: str = Field(default="not a reasoning model")

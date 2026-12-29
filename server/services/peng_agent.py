@@ -210,6 +210,7 @@ class PengAgent:
                 )
             }
         tool = self.tools[name]
+        self.total_tool_calls -= 1
         try:
             observation = await tool.ainvoke(args)
         except Exception as e:
