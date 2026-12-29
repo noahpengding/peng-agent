@@ -3,7 +3,7 @@ export default {
     "name": "PengAgent",
     "owner": "noahpengding",
     "slug": "peng-agent",
-    "version": "2.4.9",
+    "version": "2.4.10",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
