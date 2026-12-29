@@ -241,7 +241,7 @@ jobs:
             DD_GIT_COMMIT_SHA=${{ env.GITHUB_COMMIT_SHA }}
             VERSION=${{ env.VERSION }}-nightly
 
-  mobile-preview:
+  mobile:
     if: github.ref != 'refs/heads/main'
     needs: [mobile-lint, codeql-analysis, test-server-x64, test-web-x64]
     runs-on: ubuntu-latest
@@ -285,23 +285,23 @@ jobs:
           echo "ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "Building Android versionCode=$VERSION_CODE"
 
-      - name: Build Mobile App (Preview)
-        run: cd app/mobile && bunx eas build --platform android --profile preview --local --output=./${{ env.VERSION }}-preview.aab --non-interactive
+      - name: Build Mobile App
+        run: cd app/mobile && bunx eas build --platform android --profile production --local --output=./${{ env.VERSION }}.aab --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.VERSION }}-review.aab
-          path: app/mobile/${{ env.VERSION }}-preview.aab
+          name: ${{ env.VERSION }}.aab
+          path: app/mobile/${{ env.VERSION }}.aab
 
       - name: Upload to Google Play internal testing
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.noahpengding.pengagent
-          releaseFiles: app/mobile/${{ env.VERSION }}-preview.aab
+          releaseFiles: app/mobile/${{ env.VERSION }}.aab
           track: internal
           status: completed
           # Google Play requires review submission through the Console UI.
