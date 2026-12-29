@@ -31,17 +31,11 @@ class RagBuilder:
     ):
         self.user_name = user_name
         self.collection_name = collection_name
-        self.temp_dir = tempfile.mkdtemp()
-        self.embeddings = get_embedding_instance(
-            model_name=config.embedding_model,
-            operator_name=config.embedding_operator,
-        )
         self.qdrant = Qdrant(
             host=config.qdrant_host,
             port=config.qdrant_port,
             collection_name=self.collection_name,
         )
-        self.minio = MinioStorage(user_name=self.user_name)
 
     def _add_to_db(
         self, local_path, type_of_file, file_path, create_by="Python RAG Builder"
@@ -80,8 +74,9 @@ class RagBuilder:
             )
 
     async def file_process(self, file_path, type_of_file) -> None:
-        m = self.minio
-        local_path = os.path.join(self.temp_dir, os.path.basename(file_path))
+        m = MinioStorage(user_name=self.user_name)
+        temp_dir = tempfile.mkdtemp()
+        local_path = os.path.join(temp_dir, os.path.basename(file_path))
         m.file_download(file_path, local_path)
         if type_of_file == "standard":
             chucks = self._pure_text_pdf_process(local_path)
