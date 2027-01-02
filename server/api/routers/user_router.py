@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
-from fastapi.responses import Response
+lazy from fastapi.responses import Response
+
 from handlers.auth_handlers import authenticate_request
 from models.user_models import UserProfile, UserUpdate
+lazy from handlers import user_handlers
 
 router = APIRouter()
 
@@ -11,15 +13,12 @@ async def options_user_profile():
 
 @router.get("/user/profile", response_model=UserProfile)
 async def get_profile(auth: dict = Depends(authenticate_request)):
-    from handlers.user_handlers import get_user_profile
-    return get_user_profile(auth["username"])
+    return user_handlers.get_user_profile(auth["username"])
 
 @router.put("/user/profile")
 async def update_profile(user_data: UserUpdate, auth: dict = Depends(authenticate_request)):
-    from handlers.user_handlers import update_user_profile
-    return update_user_profile(auth["username"], user_data)
+    return user_handlers.update_user_profile(auth["username"], user_data)
 
 @router.post("/user/regenerate_token")
 async def regenerate_token(auth: dict = Depends(authenticate_request)):
-    from handlers.user_handlers import regenerate_user_token
-    return regenerate_user_token(auth["username"])
+    return user_handlers.regenerate_user_token(auth["username"])

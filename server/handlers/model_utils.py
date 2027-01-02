@@ -1,8 +1,20 @@
-from handlers.operator_handlers import get_operator
-from handlers.model_handlers import get_reasoning_effect
-from utils.log import output_log
-from config.config import config
-import os
+lazy import os
+
+lazy import langchain_openai
+lazy from langchain_huggingface import ChatHuggingFace, HuggingFacePipeline
+
+lazy from config.config import config
+lazy from handlers.model_handlers import get_reasoning_effect
+lazy from handlers.operator_handlers import get_operator
+lazy from services.chat_models import (
+    claude_langchain,
+    gemini_langchain,
+    openai_completion,
+    openai_response,
+    openrouter_langchain,
+    xai_langchain,
+)
+lazy from utils.log import output_log
 
 
 def get_model_instance(model_name: str = "", operator_name: str = None):
@@ -31,9 +43,7 @@ def get_model_instance(model_name: str = "", operator_name: str = None):
         )
         raise ValueError(f"Operator {operator_name} not found.")
     if operator.runtime == "openai_response":
-        from services.chat_models.openai_response import CustomOpenAIResponse
-
-        base_model_ins = CustomOpenAIResponse(
+        base_model_ins = openai_response.CustomOpenAIResponse(
             base_url=operator.endpoint,
             api_key=operator.api_key,
             organization_id=operator.org_id,
@@ -42,9 +52,7 @@ def get_model_instance(model_name: str = "", operator_name: str = None):
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "openai_completion":
-        from services.chat_models.openai_completion import CustomOpenAICompletion
-
-        base_model_ins = CustomOpenAICompletion(
+        base_model_ins = openai_completion.CustomOpenAICompletion(
             base_url=operator.endpoint,
             api_key=operator.api_key,
             organization_id=operator.org_id,
@@ -53,42 +61,32 @@ def get_model_instance(model_name: str = "", operator_name: str = None):
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "gemini":
-        from services.chat_models.gemini_langchain import CustomGemini
-
-        base_model_ins = CustomGemini(
+        base_model_ins = gemini_langchain.CustomGemini(
             api_key=operator.api_key,
             model=real_model_name,
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "claude":
-        from services.chat_models.claude_langchain import CustomClaude
-
-        base_model_ins = CustomClaude(
+        base_model_ins = claude_langchain.CustomClaude(
             api_key=operator.api_key,
             model=real_model_name,
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "xai":
-        from services.chat_models.xai_langchain import CustomXAIResponse
-
-        base_model_ins = CustomXAIResponse(
+        base_model_ins = xai_langchain.CustomXAIResponse(
             base_url=operator.endpoint,
             api_key=operator.api_key,
             model=real_model_name,
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "openrouter":
-        from services.chat_models.openrouter_langchain import CustomOpenRouterCompletion
-
-        base_model_ins = CustomOpenRouterCompletion(
+        base_model_ins = openrouter_langchain.CustomOpenRouterCompletion(
             base_url=operator.endpoint,
             api_key=operator.api_key,
             model=real_model_name,
             reasoning_effect=get_reasoning_effect(full_model_name),
         )
     elif operator.runtime == "huggingface":
-        from langchain_huggingface import ChatHuggingFace, HuggingFacePipeline
-
         os.environ["HUGGINGFACEHUB_API_TOKEN"] = operator.api_key
         llm = HuggingFacePipeline.from_model_id(
             model_id=real_model_name,
@@ -120,9 +118,7 @@ def get_embedding_instance(model_name: str = "", operator_name: str = None):
     operator = get_operator(operator_name)
     embedding_model_ins = None
     if operator.runtime == "openai_response":
-        from langchain_openai import OpenAIEmbeddings
-
-        embedding_model_ins = OpenAIEmbeddings(
+        embedding_model_ins = langchain_openai.OpenAIEmbeddings(
             base_url=operator.endpoint,
             api_key=operator.api_key,
             model=real_model_name,

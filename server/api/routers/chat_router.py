@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException, Depends
-from fastapi.responses import Response
-from models.agent_request import ChatRequest, ChatFeedbackRequest
+from fastapi import APIRouter, Depends, HTTPException
+lazy from fastapi.responses import Response
+
 from handlers.auth_handlers import authenticate_request
-from utils.log import output_log
+from models.agent_request import ChatFeedbackRequest, ChatRequest
+lazy from handlers import chat_handlers
+lazy from utils.log import output_log
 
 router = APIRouter()
 
@@ -20,9 +22,7 @@ async def chat(request: ChatRequest, auth: dict = Depends(authenticate_request))
         raise HTTPException(status_code=400, detail="Single chat endpoint expects a string message, not a list")
     if request.message.strip() == "":
         raise HTTPException(status_code=400, detail="Empty message")
-    from handlers.chat_handlers import create_streaming_response
-
-    return create_streaming_response(
+    return chat_handlers.create_streaming_response(
         request.user_name, request.message, request.knowledge_base, request.image, request.config
     )
 
@@ -37,9 +37,7 @@ async def chat_completions(
         raise HTTPException(status_code=400, detail="Chat completions endpoint expects a string message, not a list")
     if request.message.strip() == "":
         raise HTTPException(status_code=400, detail="Empty message")
-    from handlers.chat_handlers import chat_completions_handler
-
-    result = await chat_completions_handler(
+    result = await chat_handlers.chat_completions_handler(
         request.user_name, request.message, request.knowledge_base, request.image, request.config
     )
     return {"response": result}
@@ -65,11 +63,9 @@ async def chat_feedback(
     if auth_username and request_username != auth_username:
         raise HTTPException(status_code=403, detail="Unauthorized user for feedback update")
 
-    from handlers.chat_handlers import update_chat_feedback
-
-    updated = update_chat_feedback(request.chat_id, request_username, request.feedback)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Chat not found")
+    chat_handlers.submit_chat_feedback(
+        request.chat_id, request_username, request.feedback
+    )
 
     return {
         "message": "Feedback updated successfully",

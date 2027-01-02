@@ -4,11 +4,15 @@
 The Peng Agent backend is a monolithic Python application providing RESTful endpoints for an LLM chat system. It handles user authentication, conversation state management (short and long term), file uploads, retrieval augmented generation (RAG), and tool invocation via an AI orchestrator.
 
 ## 2. Framework/Runtime
-- **Language**: Python 3.12
+- **Language**: Python 3.15
 - **Framework**: FastAPI
 - **Server**: Uvicorn
 - **AI Orchestration**: LangChain, LangGraph
 - **Data Layers**: SQLAlchemy (MySQL), Redis (Caching), Qdrant (Vector DB), MinIO (Object Storage)
+
+For Windows development, use WSL or the Linux container. The locked [ddtrace 4.17.3 release](https://pypi.org/project/ddtrace/4.17.3/#files) has no native Windows wheel for CPython 3.15.
+
+If you use a local `server/pyrightconfig.json`, set `pythonVersion` to `"3.15"` so Pyright accepts `lazy import`. Git ignores this file.
 
 ## 3. Entry Point
 - **File**: `server/main.py`
@@ -50,6 +54,10 @@ The codebase utilizes explicit `try/except` blocks in the `handlers/` layer. Err
 ## 12. Logging Pattern
 A custom logger utility `utils.log.output_log(message, level)` is used throughout the codebase. Additionally, Datadog tracing (`ddtrace`) is initialized at startup for APM observability.
 
+Keep the uv constraint `wrapt>=2.2.1` for Datadog's LangChain instrumentation. On Python 3.15, `wrapt` 1.17.3 can raise `TypeError: missing 1 required positional argument` when LangGraph defines `EmbeddingsLambda` after tracing starts. This can surface when the first chat resolves `PengAgent`. The [wrapt release notes](https://wrapt.readthedocs.io/en/latest/changes.html#version-2-2-0) describe the fix for calls without positional arguments. The locked `ddtrace` excludes `wrapt` 2.2.0.
+
+The Python 3.15 migration removed the unused `openinference-instrumentation-langchain` dependency. Versions 0.1.66 through [0.1.94](https://pypi.org/project/openinference-instrumentation-langchain/0.1.94/) require Python below 3.15. Check its Python requirement before adding it back for Phoenix.
+
 ## 13. Background Jobs/Tasks
 FastAPI's `BackgroundTasks` are used in model-modifying routes (such as `/model_avaliable`, `/model_multimodal`, `/model_reasoning_effect`, and `/model_refresh`) to asynchronously write/upload updated Redis model configurations back to S3 (`models.xlsx`) after the HTTP response is returned. This eliminates slow, synchronous S3 network IO blockages during request execution.
 
@@ -59,11 +67,16 @@ FastAPI's `BackgroundTasks` are used in model-modifying routes (such as `/model_
 - Crawler4ai (Web Scraping Tool)
 - Datadog (APM & Tracing)
 
+Provider and tool modules load on first use. Startup can load providers during model refresh. The first request for an unused integration pays its import cost and may surface a missing dependency. Phoenix and Hugging Face still require optional packages outside the lockfile.
+
+The locked `langchain-mcp-adapters` 0.3.2 requires MCP 1.x. MCP 2.3.0 lacks the `RequestContext` import the adapter uses. When upgrading this pair, run `uv run --locked python -c "from services.tools.mcp_tools import MultiServerMCPClient"` from `server/` to resolve the lazy client import without connecting to an MCP server.
+
 ## 15. Environment Variables
 Centralized in `server/config/config.py`. It uses a `pydantic.BaseModel` named `Config` to parse variables, applying defaults (e.g., `mysql_user: root`, `port: 8000`) if OS environment variables are not present.
 
 ## 16. Commands
-- Run Server: `cd server && python main.py`
+- Install the locked dependencies with `cd server && uv sync --locked --python 3.15`. Use a current uv release that provides a stable Python 3.15 interpreter.
+- Run the server with `cd server && uv run --locked python main.py`.
 - Run Tests: `cd server && uv run --with coverage coverage run -m unittest discover test`
 
 ## 17. Backend-Specific Development Workflow

@@ -1,10 +1,12 @@
-import paramiko
-import json
-import os
+lazy import json
+lazy import os
+lazy from io import BytesIO, StringIO
+
 from langchain_core.tools import StructuredTool
-from utils.minio_connection import MinioStorage
-from config.config import config
-from io import StringIO, BytesIO
+lazy import paramiko
+
+lazy from config.config import config
+lazy from utils.minio_connection import MinioStorage
 
 
 def _establish_ssh_connection(hostname: str):
@@ -59,17 +61,17 @@ def execute_ssh_command(hostname: str, command: str, stdin_data: str | None = No
 def code_execution_tool(language: str, code: str):
     if language.lower() == "python":
         result = execute_ssh_command(
-            "homelab", "uv run python -", stdin_data=code
+            "Toronto", "uv run python -", stdin_data=code
         )
         return result["output"] if "output" in result else result["error"]
     elif language.lower() == "r":
-        result = execute_ssh_command("homelab", "Rscript -", stdin_data=code)
+        result = execute_ssh_command("Toronto", "Rscript -", stdin_data=code)
         return result["output"] if "output" in result else result["error"]
     elif language.lower() == "bash":
-        result = execute_ssh_command("homelab", "bash -s", stdin_data=code)
+        result = execute_ssh_command("Toronto", "bash -s", stdin_data=code)
         return result["output"] if "output" in result else result["error"]
     elif language.lower() == "javascript":
-        result = execute_ssh_command("homelab", "node -", stdin_data=code)
+        result = execute_ssh_command("Toronto", "node -", stdin_data=code)
         return result["output"] if "output" in result else result["error"]
     else:
         return f"Unsupported language: {language}. Supported languages are Python, R, Bash, and JavaScript."

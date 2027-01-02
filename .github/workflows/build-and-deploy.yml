@@ -1,13 +1,15 @@
 name: Build and Deploy
 
 on:
-    [push, pull_request]
+  pull_request:
+  push:
+    branches: ["main"]
 
 env:
   REGISTRY: ghcr.io
   SERVER_IMAGE: ghcr.io/${{ github.repository }}/server
   WEB_IMAGE: ghcr.io/${{ github.repository }}/front
-  VERSION: v2.4.9
+  VERSION: v2.4.10
   GITHUB_REPOSITORY: ${{ github.repository }}
   GITHUB_COMMIT_SHA: ${{ github.sha }}
 
@@ -15,6 +17,8 @@ jobs:
   # Backend CI (Lint and Test) - runs on all branches
   backend-ci:
     runs-on: ubuntu-latest
+    env:
+      HAS_DD_API_KEY: ${{ secrets.DD_API_KEY != '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -25,33 +29,35 @@ jobs:
           version: "latest"
 
       - name: Set up Python
-        run: uv python install 3.12
+        run: uv python install 3.15
 
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential libpq-dev
 
       - name: Install Python dependencies
-        run: uv sync
+        run: uv sync --locked --python 3.15
         working-directory: ./server
 
-      - name: Configure Datadog Test Optimization
-        uses: datadog/test-visibility-github-action@v2
-        with:
-          languages: python
-          api_key: ${{secrets.DD_API_KEY}}
-          site: us5.datadoghq.com
-
-      - name: Run unit tests with coverage
-        run: uv run python -m unittest discover -s test
+      # The tracer's native extension must match the project's Python interpreter.
+      - name: Run unit tests with Datadog Test Optimization
+        if: env.HAS_DD_API_KEY == 'true'
         working-directory: ./server
+        env:
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
+          DD_SITE: us5.datadoghq.com
+          DD_ENV: ci
+          DD_CIVISIBILITY_ENABLED: "true"
+          DD_CIVISIBILITY_AGENTLESS_ENABLED: "true"
+        run: uv run --locked --with coverage ddtrace-run python -m unittest discover -s test
 
-      - name: Generate coverage report
+      - name: Run unit tests and generate coverage report
         run: |
-          uv run --with coverage coverage run -m unittest discover test
-          uv run --with coverage coverage xml -o coverage.xml
+          uv run --locked --with coverage coverage run -m unittest discover test
+          uv run --locked --with coverage coverage xml -o coverage.xml
         working-directory: ./server
 
       - name: Upload coverage report to Datadog
+        if: env.HAS_DD_API_KEY == 'true'
         uses: DataDog/coverage-upload-github-action@v1
         with:
           api_key: ${{ secrets.DD_API_KEY }}
@@ -138,7 +144,7 @@ jobs:
         if: matrix.language == 'python'
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Install uv for Python dependencies
         if: matrix.language == 'python'
@@ -148,9 +154,7 @@ jobs:
 
       - name: Install Python dependencies with uv
         if: matrix.language == 'python'
-        run: |
-          uv python install 3.12
-          uv sync
+        run: uv sync --locked --python 3.15
         working-directory: ${{ matrix.path }}
 
       - name: Setup Bun for JavaScript analysis
@@ -239,7 +243,7 @@ jobs:
             DD_GIT_COMMIT_SHA=${{ env.GITHUB_COMMIT_SHA }}
             VERSION=${{ env.VERSION }}-nightly
 
-  mobile-preview:
+  mobile:
     if: github.ref != 'refs/heads/main'
     needs: [mobile-lint, codeql-analysis, test-server-x64, test-web-x64]
     runs-on: ubuntu-latest
@@ -253,6 +257,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Set up JDK for local Android build
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: app/mobile/.java-version
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -277,23 +287,23 @@ jobs:
           echo "ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "Building Android versionCode=$VERSION_CODE"
 
-      - name: Build Mobile App (Preview)
-        run: cd app/mobile && bunx eas build --platform android --profile preview --local --output=./${{ env.VERSION }}-preview.aab --non-interactive
+      - name: Build Mobile App
+        run: cd app/mobile && bunx eas build --platform android --profile production --local --output=./${{ env.VERSION }}.aab --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.VERSION }}-review.aab
-          path: app/mobile/${{ env.VERSION }}-preview.aab
+          name: ${{ env.VERSION }}.aab
+          path: app/mobile/${{ env.VERSION }}.aab
 
       - name: Upload to Google Play internal testing
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.noahpengding.pengagent
-          releaseFiles: app/mobile/${{ env.VERSION }}-preview.aab
+          releaseFiles: app/mobile/${{ env.VERSION }}.aab
           track: internal
           status: completed
           # Google Play requires review submission through the Console UI.
@@ -371,60 +381,9 @@ jobs:
             DD_GIT_COMMIT_SHA=${{ env.GITHUB_COMMIT_SHA }}
             VERSION=${{ env.VERSION }}
 
-  mobile-production:
-    if: github.ref == 'refs/heads/main'
-    needs: [mobile-lint, codeql-analysis]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Setup Expo
-        uses: expo/expo-github-action@v8
-        with:
-          expo-version: latest
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Install dependencies
-        run: |
-          cd app/mobile && bun install --frozen-lockfile
-
-      - name: Build Mobile App (Production)
-        run: cd app/mobile && bunx eas build --platform android --profile production --local --output=./${{ env.VERSION }}.aab --non-interactive
-        env:  
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.VERSION }}.aab
-          path: app/mobile/${{ env.VERSION }}.aab
-
-      - name: Upload to Google Play internal testing
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.noahpengding.pengagent
-          releaseFiles: app/mobile/${{ env.VERSION }}.aab
-          track: internal
-          status: completed
-          # Google Play requires review submission through the Console UI.
-          changesNotSentForReview: true
-
   publish-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [server, web, mobile-production]
+    needs: [server, web]
     runs-on: ubuntu-latest
     permissions:
       contents: write

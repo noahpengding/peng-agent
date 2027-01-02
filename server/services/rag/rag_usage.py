@@ -1,5 +1,6 @@
-from services.rag.qdrant_api import Qdrant
-from config.config import config
+lazy from config.config import config
+lazy from services.rag.qdrant_api import Qdrant
+
 
 def get_all_collections():
     qdrant = Qdrant(

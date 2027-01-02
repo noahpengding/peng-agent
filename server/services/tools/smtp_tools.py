@@ -1,13 +1,15 @@
-import smtplib
-import time
-from email import encoders
-from email.mime.base import MIMEBase
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from typing import Dict, List, Optional, Any
-from config.config import config
-from utils.log import output_log
+lazy import smtplib
+lazy import time
+lazy from email import encoders
+lazy from email.mime.base import MIMEBase
+lazy from email.mime.multipart import MIMEMultipart
+lazy from email.mime.text import MIMEText
+lazy from typing import Any, Dict, List, Optional
+
 from langchain_core.tools import StructuredTool
+
+lazy from config.config import config
+lazy from utils.log import output_log
 
 
 class SmtpEmailSender:

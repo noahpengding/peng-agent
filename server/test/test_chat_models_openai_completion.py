@@ -1,11 +1,16 @@
 import unittest
-from types import SimpleNamespace
-from unittest.mock import MagicMock, call, patch, sentinel
+lazy from types import SimpleNamespace
+lazy from unittest.mock import MagicMock, call, patch, sentinel
 
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+lazy from langchain_core.language_models import BaseChatModel
+lazy from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 
-from services.chat_models.openai_completion import CustomOpenAICompletion
+lazy from services.chat_models.openai_completion import CustomOpenAICompletion
 
 
 def namespace(**kwargs):

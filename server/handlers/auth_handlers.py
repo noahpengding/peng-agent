@@ -1,14 +1,15 @@
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict
+lazy from datetime import datetime, timedelta, timezone
+lazy from typing import Dict, Optional
 
-import bcrypt
 from fastapi import HTTPException, Request
-import jwt
+lazy import bcrypt
+lazy import jwt
 
-from config.config import config
-from models.user_models import UserCreate
-from utils.log import output_log
-from services.redis_service import get_table_record, create_table_record
+lazy from config.config import config
+lazy from models.user_models import UserCreate
+lazy from services.redis_service import create_table_record, get_table_record
+lazy from utils.log import output_log
+
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:

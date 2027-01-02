@@ -1,6 +1,8 @@
 import unittest
-from unittest.mock import patch, AsyncMock
-from handlers.rag_handlers import get_rag, get_collections, index_file
+from unittest.mock import AsyncMock, patch
+
+lazy from handlers.rag_handlers import get_collections, get_rag, index_file
+
 
 class TestRagHandlers(unittest.IsolatedAsyncioTestCase):
     @patch('handlers.rag_handlers.get_table_records')

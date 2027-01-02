@@ -1,11 +1,11 @@
 import unittest
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, mock_open, patch
+lazy from types import SimpleNamespace
+lazy from unittest.mock import AsyncMock, MagicMock, mock_open, patch
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langgraph.graph import END
+lazy from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+lazy from langgraph.graph import END
 
-from services.peng_agent import PengAgent
+lazy from services.peng_agent import PengAgent
 
 
 def ai_message(block):
@@ -77,7 +77,7 @@ class TestPengAgent(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result, {"messages": []})
         self.agent.graph.ainvoke.assert_awaited_once_with(
-            state, {"recursion_limit": 52}
+            state, {"recursion_limit": 72}
         )
 
     async def test_truncate_tool_message_returns_short_observation(self):
@@ -225,7 +225,7 @@ class TestPengAgent(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Invalid tool call", result["messages"].text)
 
     async def test_call_tools_stops_at_limit(self):
-        self.agent.total_tool_calls = 0
+        self.agent.total_tool_calls = 1
         self.agent.tools = {"search": "tool"}
         message = ai_message(
             {

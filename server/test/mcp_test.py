@@ -1,11 +1,16 @@
-# Create server parameters for stdio connection
-from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-import asyncio
 import os
+lazy import asyncio
 
-from langchain_mcp_adapters.tools import load_mcp_tools
+lazy from langchain_mcp_adapters.tools import load_mcp_tools
+lazy from mcp import ClientSession
+lazy from mcp.client.streamable_http import streamablehttp_client
 
+lazy from api.setup import phoenix_setup
+lazy from models.chat_config import ChatConfig
+lazy from services import prompt_generator
+lazy from services.peng_agent import AgentState, PengAgent
+
+# Create server parameters for stdio connection
 server_params = {
     "url": "http://192.168.31.68:8083/mcp",
 }
@@ -24,8 +29,6 @@ SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 
 async def main():
     def _generate_prompt_params(message: str, image: str, chat_config: ChatConfig):
-        import services.prompt_generator as prompt_generator
-
         prompt = prompt_generator.prompt_template(
             model_name=chat_config.base_model,
         )
@@ -59,8 +62,6 @@ async def main():
                 chat_config,
             )
             # prompt, params = _generate_prompt_params("Use https://traefik.tenawalcott.com/api/http/routers to summary all my current HTTP routers with name, rule, entrypoint, SSL/TLS, service, and service url", "", chat_config)
-            from services.peng_agent import PengAgent, AgentState
-
             # Load the remote graph as if it was a tool
             tools = await load_mcp_tools(session)
             """
@@ -80,8 +81,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    from models.chat_config import ChatConfig
-    from api.setup import phoenix_setup
-
     phoenix_setup()
     asyncio.run(main())

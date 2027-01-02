@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Depends, BackgroundTasks
-from fastapi.responses import Response
+from fastapi import APIRouter, BackgroundTasks, Depends
+lazy from fastapi.responses import Response
+
 from handlers.auth_handlers import authenticate_request
+lazy from handlers import model_handlers
 
 router = APIRouter()
 
@@ -12,9 +14,7 @@ async def options_model():
 
 @router.get("/model")
 async def model(auth: dict = Depends(authenticate_request)):
-    from handlers.model_handlers import get_model
-
-    return get_model()
+    return model_handlers.get_model()
 
 
 @router.post("/model_avaliable")
@@ -23,10 +23,8 @@ async def flip_model(
     background_tasks: BackgroundTasks,
     auth: dict = Depends(authenticate_request),
 ):
-    from handlers.model_handlers import flip_avaliable, save_models_to_s3
-
-    result = flip_avaliable(request["model_name"])
-    background_tasks.add_task(save_models_to_s3)
+    result = model_handlers.flip_avaliable(request["model_name"])
+    background_tasks.add_task(model_handlers.save_models_to_s3)
     return result
 
 
@@ -36,10 +34,8 @@ async def flip_model_multimodal(
     background_tasks: BackgroundTasks,
     auth: dict = Depends(authenticate_request),
 ):
-    from handlers.model_handlers import flip_multimodal, save_models_to_s3
-
-    result = flip_multimodal(request["model_name"], request["column"])
-    background_tasks.add_task(save_models_to_s3)
+    result = model_handlers.flip_multimodal(request["model_name"], request["column"])
+    background_tasks.add_task(model_handlers.save_models_to_s3)
     return result
 
 
@@ -49,10 +45,10 @@ async def update_model_reasoning_effect(
     background_tasks: BackgroundTasks,
     auth: dict = Depends(authenticate_request),
 ):
-    from handlers.model_handlers import update_reasoning_effect, save_models_to_s3
-
-    result = update_reasoning_effect(request["model_name"], request["reasoning_effect"])
-    background_tasks.add_task(save_models_to_s3)
+    result = model_handlers.update_reasoning_effect(
+        request["model_name"], request["reasoning_effect"]
+    )
+    background_tasks.add_task(model_handlers.save_models_to_s3)
     return result
 
 
@@ -60,9 +56,7 @@ async def update_model_reasoning_effect(
 async def get_model_reasoning_effect(
     model_name: str, auth: dict = Depends(authenticate_request)
 ):
-    from handlers.model_handlers import get_reasoning_effect
-
-    return get_reasoning_effect(model_name)
+    return model_handlers.get_reasoning_effect(model_name)
 
 
 @router.get("/model_refresh")
@@ -70,10 +64,8 @@ async def model_refresh(
     background_tasks: BackgroundTasks,
     auth: dict = Depends(authenticate_request),
 ):
-    from handlers.model_handlers import refresh_models, save_models_to_s3
-
-    result = refresh_models()
-    background_tasks.add_task(save_models_to_s3)
+    result = model_handlers.refresh_models()
+    background_tasks.add_task(model_handlers.save_models_to_s3)
     return result
 
 
@@ -84,7 +76,5 @@ async def options_model_refresh(auth: dict = Depends(authenticate_request)):
 
 @router.post("/avaliable_model")
 async def avaliable_model(request: dict, auth: dict = Depends(authenticate_request)):
-    from handlers.model_handlers import avaliable_models
-
-    return avaliable_models()
+    return model_handlers.avaliable_models()
 

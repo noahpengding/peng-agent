@@ -1,8 +1,14 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.chat_handlers import _generate_prompt_params, chat_handler
-from models.chat_config import ChatConfig
-import json
+from unittest.mock import AsyncMock, MagicMock, patch
+lazy import json
+
+lazy from handlers.chat_handlers import (
+    _generate_prompt_params,
+    chat_completions_handler,
+    chat_handler,
+)
+lazy from models.chat_config import ChatConfig
+
 
 class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
     @patch('handlers.chat_handlers.prompt_generator')
@@ -13,6 +19,7 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         mock_prompt_gen.add_short_term_memory_to_prompt.return_value = []
         mock_prompt_gen.add_image_to_prompt.return_value = []
         mock_prompt_gen.add_knowledge_base_to_prompt.return_value = []
+        mock_prompt_gen.add_previous_conversation_to_prompt.return_value = []
         mock_prompt_gen.add_human_message_to_prompt.return_value = [{"role": "user", "content": "hi"}]
 
         chat_config = ChatConfig(
@@ -30,10 +37,11 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         )
         mock_mysql.create_record.assert_called()
 
+    @patch('handlers.chat_handlers.LLMObs.annotation_context')
     @patch('handlers.chat_handlers.MysqlConnect')
     @patch('handlers.chat_handlers.PengAgent')
     @patch('handlers.chat_handlers._generate_prompt_params')
-    async def test_chat_handler(self, mock_gen_params, mock_agent_class, mock_mysql_class):
+    async def test_chat_handler(self, mock_gen_params, mock_agent_class, mock_mysql_class, mock_annotation):
         _ = mock_mysql_class.return_value
         mock_gen_params.return_value = ([{"role": "user", "content": "hi"}], 123)
         
@@ -54,6 +62,27 @@ class TestChatHandlers(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("Agent Created" in str(r.get("chunk")) for r in results))
         self.assertTrue(any("hello" in str(r.get("chunk")) for r in results))
         self.assertTrue(any(r.get("done") is True for r in results))
+        self.assertEqual(
+            mock_annotation.call_args.kwargs["tags"]["feedback_join_key"], "chat:user:123"
+        )
+
+    @patch('handlers.chat_handlers.LLMObs.annotation_context')
+    @patch('handlers.chat_handlers.MysqlConnect')
+    @patch('handlers.chat_handlers.PengAgent')
+    @patch('handlers.chat_handlers._generate_prompt_params')
+    async def test_completion_feedback_join_key(
+        self, mock_gen_params, mock_agent_class, mock_mysql_class, mock_annotation
+    ):
+        mock_gen_params.return_value = ([], 123)
+        mock_agent_class.return_value.ainvoke = AsyncMock(return_value={"messages": []})
+
+        await chat_completions_handler(
+            "user", "hi", "", [], ChatConfig(operator="op", base_model="model", tools_name=[])
+        )
+
+        self.assertEqual(
+            mock_annotation.call_args.kwargs["tags"]["feedback_join_key"], "chat:user:123"
+        )
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,12 +1,13 @@
-from azure.core.credentials import AzureKeyCredential
-from azure.ai.documentintelligence import DocumentIntelligenceClient
-from azure.ai.documentintelligence.models import (
+lazy from azure.ai.documentintelligence import DocumentIntelligenceClient
+lazy from azure.ai.documentintelligence.models import (
     AnalyzeDocumentRequest,
-    DocumentAnalysisFeature,
     AnalyzeResult,
+    DocumentAnalysisFeature,
 )
-from config.config import config
-from utils.log import output_log
+lazy from azure.core.credentials import AzureKeyCredential
+
+lazy from config.config import config
+lazy from utils.log import output_log
 
 
 class AzureDocument:

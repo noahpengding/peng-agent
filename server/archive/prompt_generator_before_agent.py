@@ -1,8 +1,14 @@
-from langchain_core.prompts import ChatPromptTemplate
-from handlers.model_handlers import check_multimodal
-from archive.azure_document import AzureDocument
-from utils.log import output_log
-from config.config import config
+lazy import ast
+
+lazy from langchain_core.prompts import ChatPromptTemplate
+
+lazy from archive.azure_document import AzureDocument
+lazy from archive.websearch import websearch_main
+lazy from config.config import config
+lazy from handlers import model_utils
+lazy from handlers.model_handlers import check_multimodal
+lazy from services.rag.rag_usage import RagUsage
+lazy from utils.log import output_log
 
 ###
 # Prompt Generator for RAG (Retrieval-Augmented Generation)
@@ -48,9 +54,6 @@ def add_image_to_prompt(model_name, params, image):
 
 
 def add_websearch_to_prompt(params, query):
-    from archive.websearch import websearch_main
-    from handlers.model_utils import get_model_instance
-
     prompt = [
         (
             "system",
@@ -77,7 +80,7 @@ def add_websearch_to_prompt(params, query):
         ),
         ("human", "User query:{query}"),
     ]
-    openai = get_model_instance(
+    openai = model_utils.get_model_instance(
         model_name=config.default_base_model,
         operator_name=config.default_operator,
     )
@@ -85,8 +88,6 @@ def add_websearch_to_prompt(params, query):
         ChatPromptTemplate(prompt).invoke({"query": query})
     )
     params["websearch"] = ""
-    import ast
-
     try:
         websearch_queries = ast.literal_eval(websearch_queries.content)
     except (SyntaxError, ValueError):
@@ -99,8 +100,6 @@ def add_websearch_to_prompt(params, query):
 
 
 def add_document_to_prompt(params, query, collection_name="default"):
-    from services.rag_usage import RagUsage
-
     prompt = [
         (
             "system",

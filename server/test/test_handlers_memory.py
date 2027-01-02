@@ -1,6 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.memory_handlers import get_memory
+from unittest.mock import MagicMock, patch
+
+lazy from handlers.memory_handlers import get_memory
+
 
 class TestMemoryHandlers(unittest.TestCase):
     @patch('handlers.memory_handlers.MysqlConnect')

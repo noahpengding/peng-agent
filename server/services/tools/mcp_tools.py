@@ -1,4 +1,4 @@
-from langchain_mcp_adapters.client import MultiServerMCPClient
+lazy from langchain_mcp_adapters.client import MultiServerMCPClient
 
 
 async def create_mcp_tools(tool_name, url, header):

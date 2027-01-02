@@ -3,6 +3,75 @@ import { useNavigate } from 'react-router-dom';
 import { useModelApi, Model } from '@/hooks/ModelAPI';
 import './ModelInterface.css';
 
+const reasoningEffects = [
+  { value: 'not a reasoning model', label: 'Not a Reasoning Model' },
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+];
+
+interface ReasoningEffectFieldProps {
+  model: Model;
+  onSave: (modelName: string, effect: string) => Promise<boolean>;
+}
+
+const ReasoningEffectField = ({ model, onSave }: ReasoningEffectFieldProps) => {
+  const [draft, setDraft] = useState<string | null>(null);
+  const effect = model.reasoning_effect ?? reasoningEffects[0].value;
+  const isCustom = draft !== null || !reasoningEffects.some(({ value }) => value === effect);
+
+  const save = async (value: string) => {
+    if (value === effect || (await onSave(model.model_name, value))) {
+      setDraft(null);
+    }
+  };
+
+  return (
+    <>
+      <select
+        id={`reasoning-effect-${model.id ?? model.model_name}`}
+        className="reasoning-effect-select"
+        value={isCustom ? 'custom' : effect}
+        onChange={(e) => {
+          const value = e.target.value;
+          if (value === 'custom') setDraft('');
+          else save(value);
+        }}
+        aria-label={`Select reasoning effect for ${model.model_name}`}
+      >
+        {reasoningEffects.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+        <option value="custom">Custom</option>
+      </select>
+      {isCustom && (
+        <form
+          className="custom-reasoning-effect"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(draft ?? effect);
+          }}
+        >
+          <input
+            type="text"
+            aria-label={`Custom reasoning effect for ${model.model_name}`}
+            placeholder="Effect name"
+            autoFocus={draft !== null}
+            spellCheck={false}
+            value={draft ?? effect}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <button type="submit" aria-label={`Save reasoning effect for ${model.model_name}`} disabled={draft === null}>
+            Save
+          </button>
+        </form>
+      )}
+    </>
+  );
+};
+
 const ModelInterface: React.FC = () => {
   const navigate = useNavigate();
   const { getAllModels, toggleModelAvailability, toggleModelMultimodal, toggleModelReasoningEffect, refreshModels, isLoading } = useModelApi();
@@ -169,13 +238,16 @@ const ModelInterface: React.FC = () => {
   };
 
   const handleModelReasoningEffect = async (modelName: string, reasoningEffect: string) => {
+    setError('');
     try {
       await toggleModelReasoningEffect(modelName, reasoningEffect);
       setModels((prevModels) =>
         prevModels.map((model) => (model.model_name === modelName ? { ...model, reasoning_effect: reasoningEffect } : model))
       );
+      return true;
     } catch (error) {
-      setError(`Failed to toggle reasoning effect for model ${modelName}: ${error}`);
+      setError(`Failed to save reasoning effect for model ${modelName}: ${error}`);
+      return false;
     }
   };
 
@@ -237,10 +309,10 @@ const ModelInterface: React.FC = () => {
             </button>
           </div>
 
-          {isLoading ? (
+          {isLoading && models.length === 0 ? (
             <div className="loading">Loading models...</div>
           ) : (
-            <div className="table-container">
+            <div className="table-container" inert={isLoading}>
               {filteredModels.length > 0 ? (
                 <table className="models-table">
                   <thead>
@@ -255,7 +327,7 @@ const ModelInterface: React.FC = () => {
                   </thead>
                   <tbody>
                     {filteredModels.map((model) => (
-                      <tr key={model.id}>
+                      <tr key={model.model_name}>
                         <td>{model.operator}</td>
                         <td>{model.model_name}</td>
                         <td>
@@ -270,18 +342,7 @@ const ModelInterface: React.FC = () => {
                         <td className="modality-cell">{renderModalityButtons(model, 'input')}</td>
                         <td className="modality-cell">{renderModalityButtons(model, 'output')}</td>
                         <td>
-                          <select
-                            id={`reasoning-effect-${model.id}`}
-                            className="reasoning-effect-select"
-                            value={model.reasoning_effect}
-                            onChange={(e) => handleModelReasoningEffect(model.model_name, e.target.value)}
-                            aria-label={`Select reasoning effect for ${model.model_name}`}
-                          >
-                            <option value="not a reasoning model">Not a Reasoning Model</option>
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                          </select>
+                          <ReasoningEffectField model={model} onSave={handleModelReasoningEffect} />
                         </td>
                       </tr>
                     ))}

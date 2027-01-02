@@ -1,21 +1,16 @@
-from typing import (
-    Annotated,
-    Sequence,
-    TypedDict,
-    Any,
-    AsyncGenerator,
-)
-from langchain_core.messages import (
-    BaseMessage,
-    AIMessage,
-    ToolMessage,
-)
-from langgraph.graph import StateGraph, END
+from typing import Annotated, Any, AsyncGenerator, Sequence, TypedDict
+lazy import os
+
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langgraph.graph.message import add_messages
-from langgraph.config import get_stream_writer
-from config.config import config
-from utils.log import output_log
-import os
+lazy from langgraph.config import get_stream_writer
+lazy from langgraph.graph import END, StateGraph
+
+lazy from config.config import config
+lazy from handlers import chat_handlers, model_utils
+lazy from models.chat_config import ChatConfig
+lazy from services.tools import tools_routers as tool_router
+lazy from utils.log import output_log
 
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
@@ -38,7 +33,7 @@ class PengAgent:
         self._tools_ready = False
         self.graph = self.init_agent_graph()
         self.tool_call_history: list[ToolCall] = []
-        self.total_tool_calls = 25 if operater in ("anthropic", "openai") else 10
+        self.total_tool_calls = 35 if operater in ("anthropic", "openai") else 20
         self._tool_return_direct = False
 
     def init_agent_graph(self) -> Any:
@@ -61,9 +56,7 @@ class PengAgent:
     async def init_tools(self, tools: list[Any]):
         if not tools:
             return {}
-        from services.tools.tools_routers import tools_routers
-
-        tool_instances = await tools_routers(tools)
+        tool_instances = await tool_router.tools_routers(tools)
         return {t.name: t for t in tool_instances} if tool_instances else {}
 
     async def _ensure_tools(self) -> None:
@@ -86,17 +79,16 @@ class PengAgent:
             max_length = 200000 * 0.7 / complete_tool_calls
         output_log(f"Truncating tool message if exceeds {int(max_length)} characters. Current length: {len(observation)} characters.", "DEBUG")
         if len(observation) > max_length:
-            from handlers.chat_handlers import chat_completions_handler
-            from models.chat_config import ChatConfig
             current_dir = os.path.dirname(os.path.abspath(__file__))
             with open(os.path.join(current_dir, "prompts/tool_truncate.md"), "r") as f:
                 prompt = f.read().format(observation=observation, max_length=int(max_length))
             chat_config = ChatConfig(
                 operator=config.default_operator,
                 base_model=config.default_base_model,
+                temp_chat=True,
             )
             try:
-                truncated_observation = await chat_completions_handler(
+                truncated_observation = await chat_handlers.chat_completions_handler(
                     self.user_name, prompt, None, None, chat_config
                 )
                 truncated_observation = truncated_observation[-1].content[0]["text"].strip()
@@ -116,13 +108,11 @@ class PengAgent:
             yield chunk
 
     async def call_model(self, state: AgentState):
-        from handlers.model_utils import get_model_instance
-
         output_log(f"Node: Call Model. Current state {state}", "DEBUG")
         writer = get_stream_writer()
         await self._ensure_tools()
         if not hasattr(self, "_llm_instance") or self._llm_instance is None:
-            self._llm_instance = get_model_instance(self.model)
+            self._llm_instance = model_utils.get_model_instance(self.model)
         llm = self._llm_instance
         if llm is None:
             output_log(f"Failed to create model instance for model {self.model}.", "error")
@@ -162,6 +152,7 @@ class PengAgent:
 
     async def call_tools(self, state: AgentState):
         output_log(f"Node: Call Tools. Current state {state}", "DEBUG")
+        self.total_tool_calls -= 1
         writer = get_stream_writer()
         last_message = list(state["messages"])[-1]
         # Not an AI message
@@ -179,7 +170,7 @@ class PengAgent:
                 )
             }
         # Exceeded tool call limit
-        if self.total_tool_calls == 0:
+        if self.total_tool_calls <= 0:
             message = "Tool call limit reached. No more tool calls can be made. Try to generate the final response based on the history."
             self.tools = {}
             return {
@@ -219,7 +210,6 @@ class PengAgent:
                 )
             }
         tool = self.tools[name]
-        self.total_tool_calls -= 1
         try:
             observation = await tool.ainvoke(args)
         except Exception as e:

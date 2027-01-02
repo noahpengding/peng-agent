@@ -1,7 +1,10 @@
+lazy from datetime import datetime
+
 from langchain_core.tools import StructuredTool
-from config.config import config
-from datetime import datetime
-from utils.minio_connection import MinioStorage
+
+lazy from config.config import config
+lazy from handlers import model_utils
+lazy from utils.minio_connection import MinioStorage
 
 
 def _image_generation_tool(prompt: str) -> str:
@@ -9,8 +12,7 @@ def _image_generation_tool(prompt: str) -> str:
     image_model = config.image_model
     if prompt is None or prompt.strip() == "":
         return "Error: Prompt for image generation cannot be empty."
-    from handlers.model_utils import get_model_instance
-    model_instance = get_model_instance(image_model, image_model_operator)
+    model_instance = model_utils.get_model_instance(image_model, image_model_operator)
     image_response = model_instance.generate_image(prompt)
     if image_response is not None:
         image_name = f"{datetime.now().strftime('%Y%m%d%H%M%S')}.png"

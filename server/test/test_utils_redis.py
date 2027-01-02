@@ -1,7 +1,9 @@
 import unittest
 from unittest.mock import patch
-import json
-from utils.redis import RedisCache
+lazy import json
+
+lazy from utils.redis import RedisCache
+
 
 class TestRedisCache(unittest.TestCase):
     @patch('redis.Redis')

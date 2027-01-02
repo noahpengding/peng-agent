@@ -1,12 +1,14 @@
-from utils.minio_connection import MinioStorage
-from pdf2image import convert_from_path
-from config.config import config
-from io import BytesIO
-import base64
-import datetime
-import mimetypes
-import os
-import re
+lazy import base64
+lazy import datetime
+lazy import mimetypes
+lazy import os
+lazy import re
+lazy from io import BytesIO
+
+lazy from pdf2image import convert_from_path
+
+lazy from config.config import config
+lazy from utils.minio_connection import MinioStorage
 
 
 def file_uploader(file_content: str, content_type: str, upload_file_path: str, user_name: str = "default"):

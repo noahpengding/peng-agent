@@ -1,9 +1,16 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from handlers.auth_handlers import authenticate_user, create_access_token, authenticate_request
-from fastapi import HTTPException
-import jwt
-from config.config import config
+from unittest.mock import MagicMock, patch
+
+lazy import jwt
+lazy from fastapi import HTTPException
+
+lazy from config.config import config
+lazy from handlers.auth_handlers import (
+    authenticate_request,
+    authenticate_user,
+    create_access_token,
+)
+
 
 class TestAuthHandlers(unittest.IsolatedAsyncioTestCase):
     @patch('handlers.auth_handlers.get_table_record')

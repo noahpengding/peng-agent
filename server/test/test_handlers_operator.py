@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
-from handlers.operator_handlers import get_operator, get_all_operators
+
+lazy from handlers.operator_handlers import get_all_operators, get_operator
+
 
 class TestOperatorHandlers(unittest.TestCase):
     @patch('handlers.operator_handlers.get_table_record')

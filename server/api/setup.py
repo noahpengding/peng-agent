@@ -1,10 +1,16 @@
-from models.db_models import Base, create_db_engine
-from utils.log import output_log
-from config.config import config
-from services.redis_service import setup_redis_cache
-from handlers.tool_handlers import update_tools
-from typing import Optional
-from ddtrace.llmobs import LLMObs, LLMObsSpan
+lazy import ipaddress
+lazy import re
+lazy from typing import Optional
+
+lazy from ddtrace.llmobs import LLMObs, LLMObsSpan
+lazy from phoenix.otel import register
+
+lazy from config.config import config
+lazy from handlers import model_handlers
+lazy from handlers.tool_handlers import update_tools
+lazy from models.db_models import Base, create_db_engine
+lazy from services.redis_service import setup_redis_cache
+lazy from utils.log import output_log
 
 
 def set_up():
@@ -18,9 +24,8 @@ def set_up():
         setup_redis_cache()
         output_log("Redis cache setup completed", "info")
         
-        from handlers.model_handlers import load_models_from_s3, refresh_models
-        load_models_from_s3()
-        refresh_models()
+        model_handlers.load_models_from_s3()
+        model_handlers.refresh_models()
         output_log("Operators and models loaded from S3 to Redis", "info")
         
         update_tools()
@@ -34,8 +39,6 @@ def set_up():
 
 
 def phoenix_setup():
-    from phoenix.otel import register
-
     output_log("Setting up Phoenix APM integration...", "info")
     register(
         project_name=config.phoenix_project,
@@ -46,9 +49,6 @@ def phoenix_setup():
     )
 
 def _mark_ips_in_span(span: LLMObsSpan) -> LLMObsSpan:
-    import ipaddress
-    import re
-
     OCTET = r"(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)"
     IP_CANDIDATE = re.compile(
         rf"""

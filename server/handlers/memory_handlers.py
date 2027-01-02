@@ -1,13 +1,14 @@
-import json
-from datetime import datetime, timedelta
-from math import ceil
+lazy import json
+lazy from datetime import datetime, timedelta
+lazy from math import ceil
 
-from sqlalchemy import text
+lazy from sqlalchemy import text
 
-from config.config import config
-from utils.log import output_log
-from utils.mysql_connect import MysqlConnect
-
+lazy from config.config import config
+lazy from handlers import chat_handlers
+lazy from models.chat_config import ChatConfig
+lazy from utils.log import output_log
+lazy from utils.mysql_connect import MysqlConnect
 
 MEMORY_PAGE_SIZE = 20
 
@@ -146,13 +147,11 @@ async def update_lt_memory(username: str):
         ONLY RECORDED OBVIOUS and IMPORTANT INFORMATION. DO NOT RECORD EVERY DETAIL. IF THE CONVERSATION IS NOT IMPORTANT, JUST SKIP IT.
         Today's conversation:
         {one_day_memory}'''
-    from handlers.chat_handlers import chat_completions_handler
-    from models.chat_config import ChatConfig
     chat_config = ChatConfig(
         operator=config.default_operator,
         base_model=config.default_base_model,
     )
-    lt_memory = await chat_completions_handler(
+    lt_memory = await chat_handlers.chat_completions_handler(
         username, prompt, None, None, chat_config
     )
     lt_memory = lt_memory[-1].content[0]["text"].strip()

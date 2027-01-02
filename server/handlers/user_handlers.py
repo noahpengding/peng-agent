@@ -1,10 +1,13 @@
-import json
-from typing import Dict
-from fastapi import HTTPException
-from models.user_models import UserProfile, UserUpdate
-from services.redis_service import get_table_record, update_table_record
-from utils.log import output_log
-from handlers.auth_handlers import get_password_hash, create_access_token
+lazy import json
+lazy from typing import Dict
+
+lazy from fastapi import HTTPException
+
+lazy from handlers.auth_handlers import create_access_token, get_password_hash
+lazy from models.user_models import UserProfile, UserUpdate
+lazy from services.redis_service import get_table_record, update_table_record
+lazy from utils.log import output_log
+
 
 def get_user_profile(username: str) -> UserProfile:
     user = get_table_record("user", username)

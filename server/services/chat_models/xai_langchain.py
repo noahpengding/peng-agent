@@ -1,30 +1,28 @@
-from langchain_core.callbacks import (
-    CallbackManagerForLLMRun,
-)
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import (
+from typing import Any, Callable, Dict, Iterator, List, Optional, Union
+lazy import ast
+lazy from collections.abc import Sequence
+
+from langchain_core.language_models import BaseChatModel, LanguageModelInput
+from pydantic import Field
+lazy from langchain_core.callbacks import CallbackManagerForLLMRun
+lazy from langchain_core.messages import (
     AIMessage,
     AIMessageChunk,
-    SystemMessage,
-    HumanMessage,
     BaseMessage,
+    HumanMessage,
+    SystemMessage,
     ToolMessage,
 )
-from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
-from langchain_core.utils.function_calling import convert_to_openai_tool
-from pydantic import Field
-from config.config import config
-from utils.log import output_log
-from xai_sdk import Client
-from xai_sdk.chat import image, user, system, tool, tool_result, assistant
-from xai_sdk.tools import get_tool_call_type
-from collections.abc import Sequence
-from typing import Any, Callable, Dict, Optional, Union, List, Iterator
-from langchain_core.tools import BaseTool
-from langchain_core.runnables import Runnable
-from langchain_core.language_models import LanguageModelInput
+lazy from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+lazy from langchain_core.runnables import Runnable
+lazy from langchain_core.tools import BaseTool
+lazy from langchain_core.utils.function_calling import convert_to_openai_tool
+lazy from xai_sdk import Client
+lazy from xai_sdk.chat import assistant, image, system, tool, tool_result, user
+lazy from xai_sdk.tools import get_tool_call_type
 
-import ast
+from config.config import config
+lazy from utils.log import output_log
 
 
 

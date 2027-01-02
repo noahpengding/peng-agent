@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
-from typing import Union, List, Literal
 from datetime import datetime
+from typing import List, Literal, Union
+
+from pydantic import BaseModel, Field
+
 from models.chat_config import ChatConfig
 
 
@@ -16,4 +18,4 @@ class ChatRequest(BaseModel):
 class ChatFeedbackRequest(BaseModel):
     chat_id: int = Field(default=0)
     user_name: str = Field(default="")
-    feedback: Literal["upvote", "downvote", "no_response"] = Field(default="no_response")
+    feedback: Literal["upvote", "downvote"]

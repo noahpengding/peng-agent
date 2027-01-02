@@ -15,7 +15,7 @@ Peng Agent is a full stack LLM chat system with:
 
 ### Backend
 
-- Python 3.12
+- Python 3.15
 - FastAPI and Uvicorn
 - LangChain and LangGraph
 - SQLAlchemy with MySQL
@@ -71,7 +71,7 @@ Peng Agent is a full stack LLM chat system with:
 ## Prerequisites
 
 - Docker and Docker Compose
-- Python 3.12+
+- Python 3.15 and a current version of uv
 - Bun
 
 ## Environment Configuration
@@ -138,7 +138,8 @@ From the repository root:
 
 ```bash
 cd server
-python main.py
+uv sync --locked --python 3.15
+uv run --locked python main.py
 ```
 
 Default API address is controlled by environment.
@@ -235,7 +236,7 @@ bun run build
 
 ```bash
 cd server
-python main.py
+uv run --locked python main.py
 ```
 
 ### Mobile

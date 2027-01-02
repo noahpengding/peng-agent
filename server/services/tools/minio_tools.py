@@ -1,12 +1,13 @@
+lazy import io
+
 from langchain_core.tools import StructuredTool
-from utils.minio_connection import MinioStorage
-from config.config import config
+
+lazy from config.config import config
+lazy from utils.minio_connection import MinioStorage
 
 
 def minio_file_upload_tool(file_content: str, file_name: str, content_type: str) -> str:
     minio_storage = MinioStorage()
-    import io
-
     file_content_encoded = io.BytesIO(file_content.encode("utf-8"))
     if "/" not in file_name and "\\" not in file_name:
         file_name = config.s3_base_path + "/" + file_name

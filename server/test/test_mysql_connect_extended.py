@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import MagicMock, patch
-from utils.mysql_connect import MysqlConnect
-from models.db_models import User
-from sqlalchemy import Column, String, Integer
+
+lazy from utils.mysql_connect import MysqlConnect
+
 
 class TestMysqlConnectOperators(unittest.TestCase):
     @patch('utils.mysql_connect.get_session_maker')

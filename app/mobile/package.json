@@ -1,6 +1,6 @@
 {
   "name": "mobile",
-  "version": "2.4.9",
+  "version": "2.4.10",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
@@ -50,5 +50,8 @@
     "globals": "^17.4.0",
     "typescript": "~5.9.3"
   },
-  "private": true
+  "private": true,
+  "patchedDependencies": {
+    "@react-native/gradle-plugin@0.83.10": "patches/@react-native%2Fgradle-plugin@0.83.10.patch"
+  }
 }

@@ -1,7 +1,15 @@
+lazy import asyncio
+
 from langchain_core.tools import StructuredTool
-from config.config import config
-from crawl4ai import AdaptiveCrawler, AdaptiveConfig, CrawlerRunConfig, CrawlResult, Crawl4aiDockerClient
-import asyncio
+lazy from crawl4ai import (
+    AdaptiveConfig,
+    AdaptiveCrawler,
+    Crawl4aiDockerClient,
+    CrawlerRunConfig,
+    CrawlResult,
+)
+
+lazy from config.config import config
 
 
 class DockerCrawlerAdapter:

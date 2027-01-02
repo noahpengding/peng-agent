@@ -1,6 +1,10 @@
 import os
 import sys
 
+lazy from IPython.display import Image
+
+lazy from services.peng_agent import PengAgent
+
 dotenv_path = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "../../test/.env"
 )
@@ -15,9 +19,6 @@ sys.path.append(os.path.dirname(SCRIPT_DIR + "../"))
 
 
 def draw_plot():
-    from IPython.display import Image
-    from services.peng_agent import PengAgent
-
     agent = PengAgent(
         user_name="test",
         model="gpt-4.1",

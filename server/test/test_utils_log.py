@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
-from utils.log import output_log
+
+lazy from utils.log import output_log
+
 
 class TestLog(unittest.TestCase):
     @patch('utils.log.logger')

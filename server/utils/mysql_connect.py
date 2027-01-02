@@ -1,22 +1,22 @@
-from typing import List, Optional, Type
-from sqlalchemy import and_
-from sqlalchemy.exc import SQLAlchemyError
 from contextlib import contextmanager
+lazy from typing import List, Optional, Type
+
+lazy from sqlalchemy import and_
+lazy from sqlalchemy.exc import SQLAlchemyError
 
 from models.db_models import (
-    AIResponse,
     AIReasooning,
+    AIResponse,
     Base,
     Chat,
+    KnowledgeBase,
     ToolCall,
     ToolOutput,
-    KnowledgeBase,
     User,
     UserInput,
     get_session_maker,
 )
-from utils.log import output_log
-
+lazy from utils.log import output_log
 
 # Mapping of table names to ORM models
 TABLE_MODEL_MAP = {

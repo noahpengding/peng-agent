@@ -1,9 +1,10 @@
-from qdrant_client import QdrantClient, models
-from qdrant_client.models import VectorParams, Distance
-from langchain_qdrant import QdrantVectorStore, RetrievalMode
-from handlers.model_utils import get_embedding_instance
-from utils.log import output_log
+lazy from langchain_qdrant import QdrantVectorStore, RetrievalMode
+lazy from qdrant_client import QdrantClient, models
+lazy from qdrant_client.models import Distance, VectorParams
+
 from config.config import config
+lazy from handlers.model_utils import get_embedding_instance
+lazy from utils.log import output_log
 
 
 class Qdrant:
@@ -59,6 +60,10 @@ class Qdrant:
     def add_texts(self, local_path, texts):
         self.setup()
         self._remove_document(local_path)
+        self.qdrant_vector.add_texts(texts)
+
+    def add_text_without_source(self, texts):
+        self.setup()
         self.qdrant_vector.add_texts(texts)
 
     def get_all_collections(self):

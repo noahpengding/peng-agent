@@ -1,20 +1,24 @@
+from functools import cache
+
 from langchain_core.tools import StructuredTool
-from config.config import config
+lazy from langchain_community.agent_toolkits.openapi.toolkit import RequestsToolkit
+lazy from langchain_community.tools import WikipediaQueryRun
+lazy from langchain_community.utilities import WikipediaAPIWrapper
+lazy from langchain_community.utilities.requests import TextRequestsWrapper
+lazy from tavily import TavilyClient
+
+lazy from config.config import config
 
 
 def _wikipedia_search(query) -> str:
-    from langchain_community.tools import WikipediaQueryRun
-    from langchain_community.utilities import WikipediaAPIWrapper
-
     wikipedia = WikipediaAPIWrapper(doc_content_chars_max=10000)
     search = WikipediaQueryRun(api_wrapper=wikipedia)
     results = search.run(query)
     return results
 
-def requests_toolkit():
-    from langchain_community.agent_toolkits.openapi.toolkit import RequestsToolkit
-    from langchain_community.utilities.requests import TextRequestsWrapper
 
+@cache
+def requests_toolkit():
     HEADERS = {
         "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
     }
@@ -27,8 +31,6 @@ def requests_toolkit():
 
 
 def _tavily_search(query: str, topic="general") -> list[str]:
-    from tavily import TavilyClient
-
     client = TavilyClient(
         api_key=config.tavily_api_key,
     )
@@ -48,8 +50,6 @@ def _tavily_search(query: str, topic="general") -> list[str]:
     ]
 
 def _tavily_extract(url: str) -> list[str]:
-    from tavily import TavilyClient
-
     client = TavilyClient(
         api_key=config.tavily_api_key,
     )
@@ -63,8 +63,6 @@ def _tavily_extract(url: str) -> list[str]:
     ]
 
 def _tavily_crawler(url: str, instructions: str) -> list[str]:
-    from tavily import TavilyClient
-
     client = TavilyClient(
         api_key=config.tavily_api_key,
     )
@@ -154,5 +152,3 @@ wikipedia_search_tool = StructuredTool.from_function(
     },
     return_direct=False,
 )
-
-requests_tools = requests_toolkit()

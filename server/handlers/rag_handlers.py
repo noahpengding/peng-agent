@@ -1,7 +1,7 @@
-from services.redis_service import get_table_records
-from services.rag.rag_builder import RagBuilder
-from utils.log import output_log
-from utils.minio_connection import MinioStorage
+lazy from services.rag.rag_builder import RagBuilder
+lazy from services.redis_service import get_table_records
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
 
 
 def get_rag():
@@ -17,6 +17,12 @@ async def index_file(user_name, file_path, type_of_file, collection_name):
     await rag_builder.file_process(file_path, type_of_file)
     output_log(f"File {file_path} is put into the collection {collection_name}", "info")
     return f"File {file_path} is put into the collection {collection_name}"
+
+def index_text(user_name, text_content, collection_name):
+    rag_builder = RagBuilder(user_name, collection_name)
+    rag_builder.text_process(text_content)
+    output_log(f"Text content is put into the collection {collection_name}", "info")
+    return f"Text content is put into the collection {collection_name}"
 
 
 async def index_all(user_name, folder_path, type_of_file, collection_name):

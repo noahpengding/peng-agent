@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import MagicMock, patch
-from utils.mysql_connect import MysqlConnect
+
+lazy from utils.mysql_connect import MysqlConnect
+
 
 class TestMysqlConnectInClause(unittest.TestCase):
     @patch('utils.mysql_connect.get_session_maker')

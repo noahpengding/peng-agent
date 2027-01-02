@@ -1,6 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from utils.minio_connection import MinioStorage, _clients
+lazy from unittest.mock import MagicMock, patch
+
+lazy from utils.minio_connection import MinioStorage, _clients
+
 
 class TestMinioStorage(unittest.TestCase):
     def setUp(self):

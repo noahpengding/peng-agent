@@ -1,16 +1,17 @@
-from models.chat_config import ChatConfig
-from services.peng_agent import PengAgent, AgentState
-from utils.log import output_log
-from utils.mysql_connect import MysqlConnect
-import services.prompt_generator as prompt_generator
-from fastapi.responses import StreamingResponse, JSONResponse
-from langchain_core.messages import (
-    AIMessage,
-)
-from typing import List
-import json
-from typing import AsyncIterator
-from ddtrace.llmobs import LLMObs
+lazy import json
+lazy import random
+lazy from typing import AsyncIterator, List
+
+lazy from ddtrace.llmobs import LLMObs
+lazy from fastapi.responses import JSONResponse, StreamingResponse
+lazy from langchain_core.messages import AIMessage
+
+lazy from handlers.rag_handlers import index_text
+lazy from models.chat_config import ChatConfig
+lazy from services import prompt_generator
+lazy from services.peng_agent import AgentState, PengAgent
+lazy from utils.log import output_log
+lazy from utils.mysql_connect import MysqlConnect
 
 
 def _generate_prompt_params(
@@ -19,14 +20,13 @@ def _generate_prompt_params(
     
 
     prompt = []
-    prompt += prompt_generator.system_prompt(user_name, mysql_conn, chat_config.tools_name, chat_config.ip_address)
-    prompt += prompt_generator.add_short_term_memory_to_prompt(chat_config.short_term_memory, mysql_conn, chat_config.base_model, user_name)
-    prompt += prompt_generator.add_image_to_prompt(chat_config.base_model, image, user_name=user_name)
-    prompt += prompt_generator.add_knowledge_base_to_prompt(knowledge_base, message)
-    prompt += prompt_generator.add_human_message_to_prompt(message)
     output_log(f"Generated Prompt: {prompt}", "DEBUG")
 
     if not chat_config.temp_chat:
+        prompt += prompt_generator.system_prompt(user_name, mysql_conn, chat_config.tools_name, chat_config.ip_address)
+        prompt += prompt_generator.add_knowledge_base_to_prompt(knowledge_base, message)
+        prompt += prompt_generator.add_previous_conversation_to_prompt(message)
+
         chat = mysql_conn.create_record(
             table="chat",
             data={
@@ -49,9 +49,11 @@ def _generate_prompt_params(
             }
         )
     else:
-        import random
         chat_id = f"temp_chat_{user_name}_{random.randint(1000, 9999)}"
 
+    prompt += prompt_generator.add_short_term_memory_to_prompt(chat_config.short_term_memory, mysql_conn, chat_config.base_model, user_name)
+    prompt += prompt_generator.add_image_to_prompt(chat_config.base_model, image, user_name=user_name)
+    prompt += prompt_generator.add_human_message_to_prompt(message)
     return prompt, chat_id
 
 
@@ -82,7 +84,8 @@ async def chat_handler(
     try:
         with LLMObs.annotation_context(tags={
             "feature": "chat_streaming",
-            "temp_chat": chat_config.temp_chat
+            "temp_chat": chat_config.temp_chat,
+            "feedback_join_key": f"chat:{user_name}:{chat_id}",
         }):
             async for chunk in agent.astream(AgentState(messages=prompt)):
                 output_log(f"Received chunk: {chunk}", "DEBUG")
@@ -138,6 +141,7 @@ async def chat_handler(
                                 mysql_conn=mysql,
                                 temp_chat=chat_config.temp_chat,
                                 call_id=tool_call_id,
+                                user_name=user_name,
                             )
                     else:
                         chunk_content = ""
@@ -150,6 +154,7 @@ async def chat_handler(
                                 full_response,
                                 mysql_conn=mysql,
                                 temp_chat=chat_config.temp_chat,
+                                user_name=user_name,
                             )
                         pre_chunk_type = chunk_type
                         full_response = ""
@@ -177,6 +182,7 @@ async def chat_handler(
                 full_response,
                 mysql_conn=mysql,
                 temp_chat=chat_config.temp_chat,
+                user_name=user_name,
             )
         mysql.close()
         yield json.dumps({"chunk": f"{chat_id}", "done": True}) + "\n"
@@ -221,6 +227,7 @@ def _save_chat_response(chat_id: int, message_type: str, content: str, mysql_con
                 "output_content": content[:10240],
             }
         )
+        index_text(kwargs.get("user_name", "temp"), content, "history")
 
 def create_streaming_response(
     user_name: str, message: str, knowledge_base: str, image: List[str], chat_config: ChatConfig
@@ -231,7 +238,7 @@ def create_streaming_response(
     )
 
 
-def _invoke_message_storage(chat_id, responses, mysql: MysqlConnect, temp_chat: bool = False):
+def _invoke_message_storage(user_name, chat_id, responses, mysql: MysqlConnect, temp_chat: bool = False):
     for response in responses["messages"]:
         if not isinstance(response, AIMessage):
             continue
@@ -244,6 +251,7 @@ def _invoke_message_storage(chat_id, responses, mysql: MysqlConnect, temp_chat: 
                         content_blocks["text"],
                         mysql_conn=mysql,
                         temp_chat=temp_chat,
+                        user_name=user_name,
                     )
                 elif content_blocks["type"] == "reasoning":
                     _save_chat_response(
@@ -272,6 +280,7 @@ def _invoke_message_storage(chat_id, responses, mysql: MysqlConnect, temp_chat: 
                         mysql_conn=mysql,
                         temp_chat=temp_chat,
                         call_id=content_blocks.get("call_id", ""),
+                        user_name=user_name,
                     )
         else:
             continue
@@ -296,7 +305,8 @@ async def chat_completions_handler(
     try:
         with LLMObs.annotation_context(tags={
             "feature": "chat_completions",
-            "temp_chat": chat_config.temp_chat
+            "temp_chat": chat_config.temp_chat,
+            "feedback_join_key": f"chat:{user_name}:{chat_id}",
         }):
             responses = await agent.ainvoke(AgentState(messages=prompt))
     except Exception as e:
@@ -311,7 +321,7 @@ async def chat_completions_handler(
                 ]
             )
         ]
-    _invoke_message_storage(chat_id, responses, mysql, temp_chat=chat_config.temp_chat)
+    _invoke_message_storage(user_name, chat_id, responses, mysql, temp_chat=chat_config.temp_chat)
     return responses["messages"]
 
 
@@ -325,20 +335,13 @@ async def create_completion_response(
     )
 
 
-def update_chat_feedback(chat_id: int, user_name: str, feedback: str) -> bool:
-    output_log(
-        f"Updating chat feedback for chat_id: {chat_id}, user: {user_name}, feedback: {feedback}",
-        "debug",
+def submit_chat_feedback(chat_id: int, user_name: str, feedback: str) -> None:
+    LLMObs.submit_feedback(
+        label="thumbs",
+        metric_type="categorical",
+        value="up" if feedback == "upvote" else "down",
+        submitter={"id": user_name, "type": "user"},
+        feedback_join_key=f"chat:{user_name}:{chat_id}",
+        assessment="pass" if feedback == "upvote" else "fail",
     )
-
-    mysql = MysqlConnect()
-    try:
-        updated_count = mysql.update_record(
-            "chat",
-            {"feedback": feedback},
-            {"id": chat_id, "user_name": user_name},
-        )
-        return updated_count > 0
-    finally:
-        mysql.close()
 

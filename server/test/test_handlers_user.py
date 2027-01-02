@@ -1,9 +1,12 @@
 import unittest
 from unittest.mock import patch
-from handlers.user_handlers import get_user_profile, update_user_profile
-from models.user_models import UserUpdate
-from fastapi import HTTPException
-import json
+lazy import json
+
+lazy from fastapi import HTTPException
+
+lazy from handlers.user_handlers import get_user_profile, update_user_profile
+lazy from models.user_models import UserUpdate
+
 
 class TestUserHandlers(unittest.TestCase):
     @patch('handlers.user_handlers.get_table_record')

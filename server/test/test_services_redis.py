@@ -1,6 +1,14 @@
 import unittest
 from unittest.mock import patch
-from services.redis_service import get_table_record, get_table_records, create_table_record, update_table_record
+
+lazy from services.redis_service import (
+    create_table_record,
+    delete_table_record,
+    get_table_record,
+    get_table_records,
+    update_table_record,
+)
+
 
 class TestRedisService(unittest.TestCase):
     @patch('services.redis_service.mysql_client')
@@ -72,8 +80,6 @@ class TestRedisService(unittest.TestCase):
     @patch('services.redis_service.mysql_client')
     @patch('services.redis_service.redis_cache')
     def test_delete_table_record(self, mock_redis, mock_mysql):
-        from services.redis_service import delete_table_record
-        
         # Test db_backed=True
         delete_table_record("user", "user1", db_backed=True)
         mock_mysql.delete_record.assert_called_once_with("user", {"id": "user1"})

@@ -1,16 +1,16 @@
-from handlers.model_handlers import check_multimodal
-from langchain_core.messages import (
-    SystemMessage,
-    HumanMessage,
-    AIMessage,
-)
-from utils.minio_connection import MinioStorage
-from utils.log import output_log
-from datetime import datetime
-import base64
-import json
-import os
-import requests
+lazy import base64
+lazy import json
+lazy import os
+lazy from datetime import datetime
+
+lazy import requests
+lazy from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
+lazy from handlers.model_handlers import check_multimodal
+lazy from services.rag import rag_usage
+lazy from utils.log import output_log
+lazy from utils.minio_connection import MinioStorage
+
 
 def _get_ip_geo_info(ip_address):
     if not ip_address or ip_address == "":
@@ -104,18 +104,26 @@ def add_human_message_to_prompt(message) -> list[HumanMessage]:
 
 
 def add_knowledge_base_to_prompt(knowledge_base, message) -> list[SystemMessage]:
-    from services.rag.rag_usage import get_all_collections
     if knowledge_base == "default":
         return []
 
-    if knowledge_base in get_all_collections():
-        from services.rag.rag_usage import RagUsage
-
-        rag = RagUsage(collection_name=knowledge_base)
+    if knowledge_base in rag_usage.get_all_collections():
+        rag = rag_usage.RagUsage(collection_name=knowledge_base)
         result = rag.similarity_search(message, k=5, score_threshold=0.3)
         context = "\n\n".join([doc.page_content for doc in result])
+        if context == "":
+            context = "NONE"
         return [SystemMessage(f"Knowledge Base Context:\n{context}")]
     return []
+
+
+def add_previous_conversation_to_prompt(message) -> list[SystemMessage]:
+    rag = rag_usage.RagUsage(collection_name="history")
+    result = rag.similarity_search(message, k=3, score_threshold=0.6)
+    context = "\n\n".join([doc.page_content for doc in result])
+    if context == "":
+        context = "NONE"
+    return [SystemMessage(f"Previous Conversation/Tool messsage about this topic:\n{context}")]
 
 
 def _download_image_to_base64(image, user_name, mime_type="image/png"):
